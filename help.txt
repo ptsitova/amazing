@@ -1,0 +1,2 @@
+Use context managers where possible for automatic handling.
+mypy
