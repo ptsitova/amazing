@@ -1,0 +1,12 @@
+# It is a plain text file that defines the maze generation options.
+# The configuration file must contain one ‘KEY=VALUE‘ pair per line.
+# You may add additional keys (e.g., seed, algorithm, display mode) if useful.
+# Lines starting with # are comments and must be ignored.
+#
+# The following keys are mandatory:
+WIDTH=25
+HEIGHT=25
+ENTRY=0,0
+EXIT=24,24
+OUTPUT_FILE=maze.txt
+PERFECT=True

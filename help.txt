@@ -1,2 +1,226 @@
+Chapter III
+Common Instructions
+
+***
+
+III.1 General Rules
+
+***
+
 Use context managers where possible for automatic handling.
-mypy
+
+- https://www.geeksforgeeks.org/python/context-manager-in-python/
+CONTEXT MANAGER in Python:
+    In any programming language, usage of resources like file operations or database connections is very common, but limited. 
+    Therefore, main problem lies in making sure to release these resources after usage. 
+    If they are not released then it will lead to resource leakage and may cause system to either slow down or crash.
+
+    Python’s context managers provide a neat way to automatically set up and clean up resources, 
+    ensuring they’re properly managed even if errors occur.
+
+    'with' statement is a context manager. 
+    It opens the file and eliminates the need to explicitly call close() after being done. 
+    This protects against resource leakage in case of unexpected failures.
+
+    You can create custom context manager Classes:
+        class ContextManager:
+            def __init__(self):
+                print('init method called')
+        
+            def __enter__(self):
+                print('enter method called')
+                return self
+    
+            def __exit__(self, exc_type, exc_value, exc_traceback):
+                print('exit method called')
+
+        with ContextManager() as manager:
+            print('with statement block')
+    
+    Use FileManager Class to handle opening, reading/writing and automatically closing a file (Output: True):
+        class FileManager:
+            def __init__(self, filename, mode):
+                self.filename = filename
+                self.mode = mode
+                self.file = None
+                
+            def __enter__(self):
+                self.file = open(self.filename, self.mode)
+                return self.file
+            
+            def __exit__(self, exc_type, exc_value, exc_traceback):
+                self.file.close()
+
+        with FileManager('test.txt', 'w') as f:
+            f.write('Test')
+        print(f.closed)
+
+***
+
+Use mypy for static type checking. All functions must pass mypy without errors.
+
+- https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html
+mypy:
+    Mypy is a static type checker for Python.
+    Type checkers help ensure that you're using variables and functions in your code correctly. 
+    With mypy, add type hints (PEP 484) to your Python programs, and mypy will warn you when you use those types incorrectly.
+
+    Python is a dynamic language, so usually you'll only see errors in your code when you attempt to run it. 
+    Mypy is a static checker, so it finds bugs in your programs without even running them! For that you need to use type hints.
+    You can always use the Python interpreter to run your code, even if mypy reports errors.
+
+    Mypy can be installed using pip:
+        python3 -m pip install -U mypy
+    Now you can type-check the statically typed parts of a program like this:
+        mypy <PROGRAM_NAME>.py
+
+***
+
+Include docstrings in functions & classes following PEP 257 (Google or NumPy style) to document purpose, parameters, returns.
+
+- https://stackoverflow.com/questions/3898572/what-are-the-most-common-python-docstring-formats
+Google style docstrings:
+    """
+    This is an example of Google style.
+
+    Args:
+        param1: This is the first param.
+        param2: This is a second param.
+
+    Returns:
+        This is a description of what is returned.
+
+    Raises:
+        KeyError: Raises an exception.
+    """
+
+***
+
+III.2 Makefile
+
+***
+
+• install: Install project dependencies using pip, uv, pipx, or any other package manager of your choice.
+    install:
+	    pip install -r requirements.txt
+
+• run: Execute the main script of your project (e.g., via Python interpreter).
+    run:
+	    python3 a_maze_ing.py config.txt
+
+• debug: Run the main script in debug mode using Python’s built-in debugger (e.g.,pdb).
+    debug:
+	    python3 -m pdb a_maze_ing.py default_config.txt
+
+• clean: Remove temporary files or caches (e.g., __pycache__, .mypy_cache) to keep the project environment clean.
+    clean:
+        find . -type d -name "__pycache__" -exec rm -rf {} +
+        rm -rf .mypy_cache
+
+• lint: Execute the commands flake8 . and mypy . + all the flags
+    lint:
+        flake8 --exclude=.venv,mlx .
+        python3 -m mypy . \
+            --warn-return-any \
+            --warn-unused-ignores \
+            --ignore-missing-imports \
+            --disallow-untyped-defs \
+            --check-untyped-defs \
+            --explicit-package-bases \
+            --exclude '^(venv|\.venv|env|mlx)/'
+
+• lint-strict (optional): Execute the commands flake8 . and mypy . --strict
+    lint-strict:
+        flake8 --exclude=.venv,mlx .
+        python3 -m mypy . \
+            --strict \
+            --explicit-package-bases \
+            --exclude '^(venv|\.venv|env|mlx)/'
+
+• build functionality?????? FIGURE OUT WHY NEDED.?
+    build:
+        python3 -m build
+        cp ./dist/mazegen-1.0.0-py3-none-any.whl .
+
+***
+
+III.3 Additional Guidelines
+
+***
+
+Create test programs to verify project functionality (not submitted or graded).
+Use frameworks like 'pytest' or 'unittest' for unit tests, covering edge cases.
+
+***
+
+It is recommended to use virtual environments (e.g., venv or conda) for dependency isolation during development.
+- https://shunwaste.com/article/how-virtual-environment-works
+Virtual environments:
+    Using virtual environments like 'venv' or 'conda' creates isolated directories that contain a 
+    private Python interpreter and a dedicated site-packages folder, ensuring that project-specific dependencies 
+    do not conflict with the system-wide installation or other projects.  
+    This allows developers to install different versions of the same library for separate applications simultaneously, 
+    preventing the "dependency hell" scenario where updating one project breaks another. 
+
+    While venv is a lightweight, built-in Python 3.3+ tool ideal for pure Python projects, 
+    conda is a comprehensive package manager preferred for data science and machine learning 
+    because it handles non-Python dependencies (like C libraries, CUDA toolkits, and system tools) alongside Python packages. 
+    Both tools enable reproducibility by allowing teams to export dependency lists (via requirements.txt or environment.yml) 
+    and recreate the exact development environment on any machine, 
+    ensuring CONSISTENT BEHAVIOR ACROSS DEVELOPMENT, TESTING, AND DEPLOYMENT.
+
+***
+
+Chapter IV
+Mandatory part
+
+***
+
+You will implement a maze generator in Python that writes it to a file using a hexadecimal wall representation. 
+- https://courses.grainger.illinois.edu/cs340/fa2024/mp/mazegen.html
+- https://rosettacode.org/wiki/Maze_generation#Python
+HEXADECIMAL WALL REPRESENTATION:
+    Mazes are often stored as a list of strings, where each string represents a row of vertices or cells, 
+    and each character in the string is a hexadecimal digit describing the walls of that specific cell. 
+    This format allows for efficient serialization and transmission of maze data between systems while ensuring that 
+    neighboring cells agree on shared walls.
+
+    The maze must be written using one hexadecimal digit per cell, where each digit encodes which walls are closed:
+        BIT         DIRECTION
+        0 (LSB)     North
+        1           East
+        2           South
+        3           West
+    Example:    '3' (binary 0011) means walls are open to the south and west. 
+                'A' (binary 1010) means that east and west walls are closed.
+
+    My own understanding:   I will need to convert HEXADECIMAL to BINARY. 
+                            Hex number is base 16 - uses 16 symbols to write the numbers. 
+                            Binary number is base 2 - uses only 2 symbols (0 & 1) to write the number.
+
+                            0	0000                    8	1000
+                            1	0001                    9	1001
+                            2	0010                    A	1010
+                            3	0011                    B	1011
+                            4	0100                    C	1100
+                            5	0101                    D	1101
+                            6	0110                    E	1110
+                            7	0111                    F	1111
+                            
+                            This means that one hex number can represent a 2D cell with 4 walls.
+                            In those cells 0 will mean that the wall is present(close), 1 - that the wall is missing(open).
+
+***
+
+Your program must handle all errors gracefully
+    Errors to handle:
+        - invalid configuration (ConfigError)
+        - file not found (FileNotFoundError or ConfigError)
+        - bad syntax/invalid syntax (SyntaxError)
+        - impossible maze parameters (MazeError, ValueError)/error writing maze (Exception or MazeError)
+        - error rendering maze (RenderError, ValueError)
+        - error solving maze (Exception or MazeError)
+        - logo can not be generated, because the maze is too small (MazeError)
+
+***
+
