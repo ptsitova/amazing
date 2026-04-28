@@ -10,8 +10,8 @@ GRID = [
 ]
 
 # Entry and Exit points as (column, row)
-ENTRY = (0, 0)
-EXIT = (4, 4)
+ENTRY = (0, 1)
+EXIT = (4, 3)
 
 # Shortest path coordinates for the 'S' key functionality
 SOLUTION = [
