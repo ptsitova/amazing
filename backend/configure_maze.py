@@ -8,8 +8,8 @@ class ConfigError(Exception):
 Config = tuple[
     int,
     int,
-    tuple(int, int),
-    tuple(int, int),
+    tuple[int, int],
+    tuple[int, int],
     str,
     bool,
     int,
@@ -46,11 +46,12 @@ def parse_coordinates(value: str,
 def parse_bool(value: str,
                key: str) -> bool:
     """Parse a string and convert it to boolean type."""
-    if value == "True":
+    if value.casefold() == "true":
         return True
-    if value == "False":
+    if value.casefold() == "false":
         return False
-    raise ConfigError(f"{key} must be 'True' or 'False' (got {value})")
+    raise ConfigError("Configuration file is not valid. " +
+                      f"{key} must be 'True' or 'False'.")
 
 
 def validate_config_file(data: dict[str, str]) -> Config:
@@ -91,7 +92,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
     entry = parse_coordinates(data["ENTRY"], "ENTRY")
     exit = parse_coordinates(data["EXIT"], "EXIT")
     output_file = data["OUTPUT_FILE"]
-    perfect = parse_bool(data["ENTRY"], "ENTRY")
+    perfect = parse_bool(data["PERFECT"], "PERFECT")
     seed = parse_number(data.get("SEED", "0"), "SEED")
 
     return (
@@ -123,24 +124,30 @@ def parse_config_file(file_path: Path) -> Config:
     """
     config_data:    Config
     data:           dict[str, str] = {}
-
     try:
-        with file_path.open("r") as config_file:
-            for i, config_line in enumerate(config_file, start=1):
-                line = config_line.strip()
+        try:
+            with file_path.open("r") as config_file:
+                for i, config_line in enumerate(config_file, start=1):
+                    line = config_line.strip()
 
-                if not line or line.startswith("#"):
-                    continue
-                if "=" not in line:
-                    raise ConfigError("Invalid config.txt file. " +
-                                      f"Check the line {i}.")
+                    if not line or line.startswith("#"):
+                        continue
+                    if "=" not in line:
+                        raise ConfigError("Invalid config.txt file. " +
+                                          f"Check the line {i}.")
 
-                key, value = line.split("=", maxsplit=1)
-                data[key.strip()] = value.strip()
-    except FileNotFoundError as e:
-        raise ConfigError("Configuration file is not found." +
-                          f"Check the path: [{file_path}]") from e
+                    key, value = line.split("=", maxsplit=1)
+                    data[key.strip()] = value.strip()
+        except FileNotFoundError as e:
+            raise ConfigError("Configuration file is not found." +
+                              f"Check the path: [{file_path}]") from e
 
-    config_data = validate_config_file(data)
+        config_data = validate_config_file(data)
+        print(config_data)
+        return config_data
+    except ConfigError as e:
+        print(f"ERROR: {e}")
 
-    return config_data
+
+if __name__ == "__main__":
+    parse_config_file(Path("../config.txt"))
