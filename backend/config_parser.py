@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 
@@ -29,8 +30,8 @@ def parse_number(value: str,
 def parse_coordinates(value: str,
                       key: str) -> tuple:
     """Parse a string(coordinates) and convert it to tuple type."""
-    x_coordinate:   int
-    y_coordinate:   int
+    x_coordinate:   str
+    y_coordinate:   str
     coordinates:    tuple
 
     try:
@@ -91,7 +92,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
     height = parse_number(data["HEIGHT"], "HEIGHT")
     entry = parse_coordinates(data["ENTRY"], "ENTRY")
     exit = parse_coordinates(data["EXIT"], "EXIT")
-    output_file = data["OUTPUT_FILE"]
+    output_file = data["OUTPUT_FILE"].casefold()
     perfect = parse_bool(data["PERFECT"], "PERFECT")
     seed = parse_number(data.get("SEED", "0"), "SEED")
 
@@ -122,8 +123,8 @@ def parse_config_file(file_path: Path) -> Config:
     Raises:
         ConfigError: If the configuration file is not found.
     """
-    config_data:    Config
-    data:           dict[str, str] = {}
+    config_data:        Config
+    data:               dict[str, str] = {}
     try:
         try:
             with file_path.open("r") as config_file:
@@ -139,14 +140,15 @@ def parse_config_file(file_path: Path) -> Config:
                     key, value = line.split("=", maxsplit=1)
                     data[key.strip()] = value.strip()
         except FileNotFoundError as e:
-            raise ConfigError("Configuration file is not found." +
+            raise ConfigError("Configuration file is not found. " +
                               f"Check the path: [{file_path}]") from e
 
         config_data = validate_config_file(data)
-        print(config_data)
-        return config_data
     except ConfigError as e:
         print(f"ERROR: {e}")
+        sys.exit()
+    print(config_data)
+    return config_data
 
 
 if __name__ == "__main__":
