@@ -1,21 +1,30 @@
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 
 class ConfigError(Exception):
     pass
 
 
-Config = tuple[
-    int,
-    int,
-    tuple[int, int],
-    tuple[int, int],
-    str,
-    bool,
-    int,
-]
+class Config(NamedTuple):
+    width:          int
+    height:         int
+    entry:          tuple[int, int]
+    exit:           tuple[int, int]
+    output_file:    str
+    perfect:        bool
+    seed:           int
 
+
+# Parsing - process of analyzing  a sequence of symbols, such as source code
+# or text, to extract meaningful information and convert it into a structured
+# format that a computer can understand and process.
+
+# def positive_int(value) -> int:
+#     num = int(value)
+#     if (num < 0):
+#         raise SOMETIHG
 
 def parse_number(value: str,
                  key: str) -> int:
@@ -28,16 +37,14 @@ def parse_number(value: str,
 
 
 def parse_coordinates(value: str,
-                      key: str) -> tuple:
+                      key: str) -> tuple[int, int]:
     """Parse a string(coordinates) and convert it to tuple type."""
     x_coordinate:   str
     y_coordinate:   str
-    coordinates:    tuple
 
     try:
-        x_coordinate, y_coordinate = value.split(",", maxsplit=1)
-        coordinates = int(x_coordinate), int(y_coordinate)
-        return coordinates
+        x_coordinate, y_coordinate = value.split(",")
+        return int(x_coordinate, key), int(y_coordinate, key)
     except ValueError as e:
         raise ConfigError("Configuration file is not valid. " +
                           f"{key} value must be two numbers in format [x,y]."
@@ -47,9 +54,9 @@ def parse_coordinates(value: str,
 def parse_bool(value: str,
                key: str) -> bool:
     """Parse a string and convert it to boolean type."""
-    if value.casefold() == "true":
+    if value.lower() == "true":
         return True
-    if value.casefold() == "false":
+    if value.lower() == "false":
         return False
     raise ConfigError("Configuration file is not valid. " +
                       f"{key} must be 'True' or 'False'.")
@@ -74,8 +81,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
     output_file:    str
     perfect:        bool
     seed:           int
-
-    required_keys: set[str] = {
+    required_keys:  set[str] = {
         "WIDTH",
         "HEIGHT",
         "ENTRY",
@@ -83,6 +89,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
         "OUTPUT_FILE",
         "PERFECT",
     }
+
     missing_keys = required_keys - data.keys()
     if missing_keys:
         raise ConfigError("Configuration file is not complete. " +
@@ -91,27 +98,28 @@ def validate_config_file(data: dict[str, str]) -> Config:
     width = parse_number(data["WIDTH"], "WIDTH")
     height = parse_number(data["HEIGHT"], "HEIGHT")
     entry = parse_coordinates(data["ENTRY"], "ENTRY")
+
+    if entry[0] >= width or entry[1] >= height:
+        raise ConfigError("ENTRY coordinates are out of the maze grid.")
+
     exit = parse_coordinates(data["EXIT"], "EXIT")
-    output_file = data["OUTPUT_FILE"].casefold()
+
+    if exit[0] >= width or exit[1] >= height:
+        raise ConfigError("EXIT coordinates are out of the maze grid.")
+
+    output_file = data["OUTPUT_FILE"].lower()
     perfect = parse_bool(data["PERFECT"], "PERFECT")
-    seed = parse_number(data.get("SEED", "0"), "SEED")
+    if data.has("SEED"):
+        seed = parse_number(data["SEED"], "SEED")
+    else:
+        seed = 0
+    # seed = parse_number(data.get("SEED", "0"), "SEED")
 
-    return (
-        width,
-        height,
-        entry,
-        exit,
-        output_file,
-        perfect,
-        seed,
-    )
+    return Config(width, height, entry, exit, output_file, perfect, seed)
 
 
-# Parsing - process of analyzing  a sequence of symbols, such as source code
-# or text, to extract meaningful information and convert it into a structured
-# format that a computer can understand and process.
-
-def parse_config_file(file_path: Path) -> Config:
+def parse_config_file(file_path: Path,
+                      debug: bool = False) -> Config:
     """Parse a maze configuration file (config.txt).
 
     Args:
@@ -125,31 +133,34 @@ def parse_config_file(file_path: Path) -> Config:
     """
     config_data:        Config
     data:               dict[str, str] = {}
+
     try:
-        try:
-            with file_path.open("r") as config_file:
-                for i, config_line in enumerate(config_file, start=1):
-                    line = config_line.strip()
+        with file_path.open("r") as config_file:
+            for i, config_line in enumerate(config_file, start=1):
+                line = config_line.strip()
 
-                    if not line or line.startswith("#"):
-                        continue
-                    if "=" not in line:
-                        raise ConfigError("Invalid config.txt file. " +
-                                          f"Check the line {i}.")
+                if not line or line.startswith("#"):
+                    continue
+                if "=" not in line:
+                    raise ConfigError("Invalid config.txt file. " +
+                                      f"Check the line {i}.")
 
-                    key, value = line.split("=", maxsplit=1)
-                    data[key.strip()] = value.strip()
-        except FileNotFoundError as e:
-            raise ConfigError("Configuration file is not found. " +
-                              f"Check the path: [{file_path}]") from e
-
+                key, value = line.split("=", maxsplit=1)
+                data[key.strip()] = value.strip()
         config_data = validate_config_file(data)
+        if debug:
+            print(config_data)
+        return config_data
+
+    except FileNotFoundError:
+        print("ERROR: Configuration file is not found. " +
+              f"Check the path: [{file_path}]")
+        sys.exit()
+
     except ConfigError as e:
         print(f"ERROR: {e}")
         sys.exit()
-    print(config_data)
-    return config_data
 
 
 if __name__ == "__main__":
-    parse_config_file(Path("../config.txt"))
+    parse_config_file(Path("../config.txt"), debug=True)
