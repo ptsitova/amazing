@@ -1,4 +1,4 @@
-from mock_maze import GRID
+# from mock_maze import GRIDe
 import random
 
 

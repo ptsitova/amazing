@@ -1,25 +1,24 @@
-# Import your own modules from front_end folder
+# a_maze_ing.py
+
 from front_end.mock_maze import GRID
-from front_end.renderer import draw_maze
+from front_end.renderer import MazeVisualizer
 from front_end.file_output import save_to_hex
 from front_end.config_parser import read_config
 
 
 def main():
-    print("--- A-MAZE-ING Integrator Starting ---")
+    try:
+        w, h = read_config("config.txt")
+    except Exception:
+        print("file error bla bla")
 
-    # Use the function from your new config_parser.py file
-    w, h = read_config("config.txt")
-    print(f"Config loaded: {w}x{h}")
+    visualizer = MazeVisualizer(GRID)
+    visualizer.draw_maze()
 
-    # Visual part
-    print("\nVisualizing from mock data:")
-    draw_maze(GRID)
-
-    # File part
-    output_name = "test_maze.txt"
-    save_to_hex(output_name)
-    print(f"\nSuccess: Maze exported to {output_name}")
+    try:
+        save_to_hex("test_maze.txt", GRID)
+    except:
+        pass
 
 
 if __name__ == "__main__":
