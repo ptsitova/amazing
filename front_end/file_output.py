@@ -1,4 +1,4 @@
-from mock_maze import GRID, ENTRY, EXIT
+from front_end.mock_maze import GRID, ENTRY, EXIT
 
 
 def save_to_hex(filename):

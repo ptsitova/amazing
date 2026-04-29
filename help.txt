@@ -78,7 +78,7 @@ mypy:
 
 Include docstrings in functions & classes following PEP 257 (Google or NumPy style) to document purpose, parameters, returns.
 
-- https://stackoverflow.com/questions/3898572/what-are-the-most-common-python-docstring-formats
+- https://stackoverflow.com/questions/38You and me both and I'm super self conscious of my cough in the clusters 98572/what-are-the-most-common-python-docstring-formats
 Google style docstrings:
     """
     This is an example of Google style.
