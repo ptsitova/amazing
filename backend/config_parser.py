@@ -22,11 +22,6 @@ class Config(NamedTuple):
 # or text, to extract meaningful information and convert it into a structured
 # format that a computer can understand and process.
 
-# def positive_int(value: str,
-#                  key: str) -> int:
-#     num = int(value)
-#     if (num < 0):
-#         raise ConfigError("")
 
 def parse_number(value: str,
                  key: str) -> int:
@@ -34,11 +29,9 @@ def parse_number(value: str,
     try:
         number: int = int(value)
     except ValueError as e:
-        raise ConfigError("Configuration file is not valid. " +
-                          f"{key} value must be a number.") from e
+        raise ConfigError(f"{key} value must be a number.") from e
     if number < 0:
-        raise ConfigError("Configuration file is not valid. " +
-                          f"{key} value must be > 0.")
+        raise ConfigError(f"{key} value must be > 0.")
     return number
 
 
@@ -62,8 +55,7 @@ def parse_bool(value: str,
         return True
     if value.lower() == "false":
         return False
-    raise ConfigError("Configuration file is not valid. " +
-                      f"{key} must be 'True' or 'False'.")
+    raise ConfigError(f"{key} must be 'True' or 'False'.")
 
 
 def validate_config_file(data: dict[str, str]) -> Config:
