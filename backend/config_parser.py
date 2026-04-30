@@ -1,4 +1,5 @@
 import sys
+import random
 from pathlib import Path
 from typing import NamedTuple
 
@@ -21,19 +22,24 @@ class Config(NamedTuple):
 # or text, to extract meaningful information and convert it into a structured
 # format that a computer can understand and process.
 
-# def positive_int(value) -> int:
+# def positive_int(value: str,
+#                  key: str) -> int:
 #     num = int(value)
 #     if (num < 0):
-#         raise SOMETIHG
+#         raise ConfigError("")
 
 def parse_number(value: str,
                  key: str) -> int:
     """Parse a string and convert it to integer type."""
     try:
-        return int(value)
+        number: int = int(value)
     except ValueError as e:
         raise ConfigError("Configuration file is not valid. " +
                           f"{key} value must be a number.") from e
+    if number < 0:
+        raise ConfigError("Configuration file is not valid. " +
+                          f"{key} value must be > 0.")
+    return number
 
 
 def parse_coordinates(value: str,
@@ -44,11 +50,9 @@ def parse_coordinates(value: str,
 
     try:
         x_coordinate, y_coordinate = value.split(",")
-        return int(x_coordinate, key), int(y_coordinate, key)
+        return parse_number(x_coordinate, key), parse_number(y_coordinate, key)
     except ValueError as e:
-        raise ConfigError("Configuration file is not valid. " +
-                          f"{key} value must be two numbers in format [x,y]."
-                          ) from e
+        raise ConfigError(f"{key} value must be two numbers in format [x,y].") from e
 
 
 def parse_bool(value: str,
@@ -92,8 +96,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
 
     missing_keys = required_keys - data.keys()
     if missing_keys:
-        raise ConfigError("Configuration file is not complete. " +
-                          f"Missing keys: {', '.join(missing_keys)}")
+        raise ConfigError(f"Missing keys: {', '.join(missing_keys)}")
 
     width = parse_number(data["WIDTH"], "WIDTH")
     height = parse_number(data["HEIGHT"], "HEIGHT")
@@ -109,10 +112,10 @@ def validate_config_file(data: dict[str, str]) -> Config:
 
     output_file = data["OUTPUT_FILE"].lower()
     perfect = parse_bool(data["PERFECT"], "PERFECT")
-    if data.has("SEED"):
+    if "SEED" in data:
         seed = parse_number(data["SEED"], "SEED")
     else:
-        seed = 0
+        seed = random.random()
     # seed = parse_number(data.get("SEED", "0"), "SEED")
 
     return Config(width, height, entry, exit, output_file, perfect, seed)
@@ -142,8 +145,7 @@ def parse_config_file(file_path: Path,
                 if not line or line.startswith("#"):
                     continue
                 if "=" not in line:
-                    raise ConfigError("Invalid config.txt file. " +
-                                      f"Check the line {i}.")
+                    raise ConfigError(f"Check the line {i}.")
 
                 key, value = line.split("=", maxsplit=1)
                 data[key.strip()] = value.strip()
@@ -158,7 +160,7 @@ def parse_config_file(file_path: Path,
         sys.exit()
 
     except ConfigError as e:
-        print(f"ERROR: {e}")
+        print(f"ERROR: Configuration file is not valid. {e}")
         sys.exit()
 
 
