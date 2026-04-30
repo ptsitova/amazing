@@ -1,7 +1,7 @@
 import sys
 import random
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, Literal
 
 
 class ConfigError(Exception):
@@ -70,6 +70,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
     Raises:
         ConfigError: If the configuration file is invalid.
     """
+    MIN_SIZE:       Literal[1] = 1
     width:          int
     height:         int
     entry:          tuple[int, int]
@@ -85,25 +86,38 @@ def validate_config_file(data: dict[str, str]) -> Config:
         "OUTPUT_FILE",
         "PERFECT",
     }
-
+    # ---------------------------------------- missing keys
     missing_keys = required_keys - data.keys()
     if missing_keys:
         raise ConfigError(f"Missing keys: {', '.join(missing_keys)}")
-
+    # ---------------------------------------- width & height
     width = parse_number(data["WIDTH"], "WIDTH")
     height = parse_number(data["HEIGHT"], "HEIGHT")
+
+    if width <= MIN_SIZE or height <= MIN_SIZE:
+        raise ConfigError("WIDTH or HEIGHT value can not be < 2.")
+    # ---------------------------------------- entry & exit
     entry = parse_coordinates(data["ENTRY"], "ENTRY")
 
-    if entry[0] >= width or entry[1] >= height:
+    entry_x, entry_y = entry
+    if entry_x >= width or entry_y >= height:
         raise ConfigError("ENTRY coordinates are out of the maze grid.")
 
     exit = parse_coordinates(data["EXIT"], "EXIT")
 
-    if exit[0] >= width or exit[1] >= height:
+    exit_x, exit_y = exit
+    if exit_x >= width or exit_y >= height:
         raise ConfigError("EXIT coordinates are out of the maze grid.")
 
+    if entry == exit:
+        raise ConfigError("ENTRY and EXIT can not share the same coordinates.")
+
+    # add here the if statement that will throw an error if Entry or Exit are inside 42 block
+    # ---------------------------------------- correct the output file name
     output_file = data["OUTPUT_FILE"].lower()
+    # ---------------------------------------- perfect maze
     perfect = parse_bool(data["PERFECT"], "PERFECT")
+    # ---------------------------------------- usage of the same seed
     if "SEED" in data:
         seed = parse_number(data["SEED"], "SEED")
     else:
