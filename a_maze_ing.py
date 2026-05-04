@@ -9,12 +9,10 @@ def main():
     except Exception as e:
         print(f"Error loading maze: {e}")
         return
-    
-    solver = Pathfinder(grid)
+    points = []
     if path_str:
+        solver = Pathfinder(grid)
         points = solver.get_points_from_string(entry, path_str)
-    else:
-        points = solver.find_bfs_path(entry, exit_node)
         
     # Renderer
     view = MazeRenderer(grid)
