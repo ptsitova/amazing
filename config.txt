@@ -6,7 +6,7 @@
 # The following keys are mandatory:
 WIDTH=25
 HEIGHT=25
-ENTRY= 0,0
-EXIT=24, 24  
+ENTRY= 2,3
+EXIT=8, 9  
 OUTPUT_FILE=Maze.txt
 PERFECT=TruE 

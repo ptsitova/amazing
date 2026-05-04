@@ -58,6 +58,8 @@ class MazeGenerator:
             y = center_y + logo_y
             logo_position.add((x, y))
 
+        print(f"logo_position: {logo_position}")
+
         return logo_position
 
     def _initialize_maze(self) -> list[list[int]]:
@@ -71,21 +73,42 @@ class MazeGenerator:
 
     def _generate(self):
         """Generate the maze using Recursive Backtracker algorithm or Depth-first search."""
-        x, y =                                  self.entry
-        building_path: list[tuple[int, int]] =  [(x, y)]
-        visited: set[tuple[int, int]] =         set()
-        visited.add((x, y))
+        print(f"Initialized maze: {self.maze}")
+        x, y = self.entry
+
+        # # Open a random wall for the entry cell (since it's not on the border)
+        # directions = [
+        #     ("North", 0, -1),
+        #     ("East", 1, 0),
+        #     ("South", 0, 1),
+        #     ("West", -1, 0)
+        #     ]
+        # random.shuffle(directions)
+        # for direction, dx, dy in directions:
+        #     nx, ny = x + dx, y + dy
+        #     if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.logo:
+        #         self._open_wall(x, y, direction)
+        #         self._open_wall(nx, ny, {
+        #             "North": "South",
+        #             "East": "West",
+        #             "South": "North",
+        #             "West": "East",
+        #         }[direction])  # Open the opposite wall in the neighbor
+        #         break  # Open only one wall
+        
+        building_path: list[tuple[int, int]] = [(x, y)]
+        visited: set[tuple[int, int]] = {(x, y)}
 
         while building_path:
             x, y = building_path[-1] # check the top of the stack
-            neighbours: list[tuple[int, int]] = self._unvisited_neighbours(x, y, visited)
+            unvisited: list[tuple[int, int]] = self._unvisited_neighbours(x, y, visited)
 
-            if neighbours:
-                new_x, new_y = random.choice(neighbours)
+            if unvisited:
+                new_x, new_y = random.choice(unvisited)
                 self._remove_wall_between(x, y, new_x, new_y)
                 visited.add((new_x, new_y))
                 building_path.append((new_x, new_y))
-                break # move to a new cell
+                # break # move to a new cell
             else:
                 building_path.pop() # no unvisited neighbours >>> walk back
 
@@ -95,7 +118,7 @@ class MazeGenerator:
     def _unvisited_neighbours(self,
                               x: int,
                               y: int,
-                              visited: set) -> list[tuple]:
+                              visited: set) -> list[tuple[int, int]]:
         """Finds and returns (as a list) all the adjacent cells with closed walls."""
         neighbours: list[tuple[int, int]] = []
         directions: list[tuple[int, int]] = [
@@ -117,6 +140,26 @@ class MazeGenerator:
             else:
                 neighbours.append((new_x, new_y))
         return neighbours
+        # neighbours: list[tuple[int, int]] = []
+        # directions: list[tuple[int, int]] = [
+        #     ("North", 0, -1, 0b0001),
+        #     ("East", 1, 0, 0b0010),
+        #     ("South", 0, 1, 0b0100),
+        #     ("West", -1, 0, 0b1000),
+        #     ]
+        # random.shuffle(directions) # method for shuffling list, no new list being created
+
+        # for direction, direction_x, direction_y, wall_bit in directions:
+        #     new_x = x + direction_x
+        #     new_y = y + direction_y
+        #     if (new_x < 0 or new_x >= self.width or
+        #         new_y < 0 or new_y >= self.height or
+        #         (new_x, new_y)in visited or
+        #         (new_x, new_y) in self.logo):
+        #         continue # skip this cell
+        #     if self.maze[y][x] & wall_bit:
+        #         neighbours.append((new_x, new_y))
+        # return neighbours
 
     def _remove_wall_between(self,
                              x: int,
@@ -150,7 +193,7 @@ class MazeGenerator:
         EAST: int =  0b0010
         SOUTH: int = 0b0100
         WEST: int =  0b1000
-
+        print(f"Opening {direction} wall at ({x}, {y}): {self.maze[y][x]:04b} -> ", end="")
         if direction == "North":
             self.maze[y][x] &= ~NORTH
 
@@ -166,6 +209,10 @@ class MazeGenerator:
         else:
             raise ValueError(f"Invalid direction: '{direction}'. " +
                              "Must be one of: 'North', 'East', 'South', 'West'.")
+        
+        # Ensure the cell value is restricted to 4 bits
+        # self.maze[y][x] &= 0b1111
+        print(f"{self.maze[y][x]:04b}")
         
     def _unperfect_the_maze(self) -> None:
         """Make all eligible dead-ends into straight corridors."""
