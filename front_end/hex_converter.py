@@ -1,0 +1,80 @@
+from typing import List, Tuple
+
+
+def load_from_hex(filename: str) -> Tuple[List[List[int]], Tuple[int, int], Tuple[int, int], str]:
+    try:
+        with open(filename, "r") as file:
+            file_lines = []
+            for raw_line in file:
+                stripped_line = raw_line.strip()
+                if stripped_line != "":
+                    file_lines.append(stripped_line)
+    except FileNotFoundError:
+        raise ValueError("File not found: " + filename)
+
+    if len(file_lines) < 3:
+        raise ValueError("Invalid file format: not enough lines")
+
+    path_string = file_lines[-1]
+    exit_line_str = file_lines[-2]
+    entry_line_str = file_lines[-3]
+    grid_text_lines = file_lines[:-3]
+
+    def parse_coord(coord_text: str) -> Tuple[int, int]:
+        parts = coord_text.split(",", 1)
+
+        if len(parts) != 2:
+            raise ValueError("Invalid coordinate format: expected 'x, y'")
+
+        try:
+            x_coord = int(parts[0].strip())
+            y_coord = int(parts[1].strip())
+        except ValueError:
+            raise ValueError("Invalid coordinate values: expected integers")
+
+        return x_coord, y_coord
+
+    entry = parse_coord(entry_line_str)
+    exit_node = parse_coord(exit_line_str)
+
+    grid = []
+    expected_row_length = None
+
+    for row_text in grid_text_lines:
+        row: List[int] = []
+
+        for hex_char in row_text:
+            try:
+                cell_value = int(hex_char, 16)
+            except ValueError:
+                raise ValueError("Invalid hex digit in grid: " + hex_char)
+
+            row.append(cell_value)
+
+        if expected_row_length is None:
+            expected_row_length = len(row)
+        elif len(row) != expected_row_length:
+            raise ValueError("Invalid grid: all rows must have the same length")
+
+        grid.append(row)
+
+    if len(grid) == 0:
+        raise ValueError("Invalid grid: empty maze")
+
+    return grid, entry, exit_node, path_string
+
+
+def path_string_to_points(entry: Tuple[int, int], path_string: str) -> List[Tuple[int, int]]:
+    """Convert a compact path string EESSW into list of (x,y) points.
+    """
+    points: List[Tuple[int, int]] = []
+    direction_map = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}
+    current_x, current_y = entry if entry else (0, 0)
+    points.append((current_x, current_y))
+
+    for step_char in (path_string or "").upper():
+        if step_char in direction_map:
+            delta_x, delta_y = direction_map[step_char]
+            current_x, current_y = current_x + delta_x, current_y + delta_y
+            points.append((current_x, current_y))
+    return points

@@ -4,9 +4,9 @@
 # Lines starting with # are comments and must be ignored.
 #
 # The following keys are mandatory:
-WIDTH=25
-HEIGHT=25
-ENTRY= 2,3
-EXIT=8, 9  
-OUTPUT_FILE=Maze.txt
-PERFECT=TruE 
+WIDTH=5
+HEIGHT=5
+ENTRY=3,0
+EXIT=22,22
+OUTPUT_FILE=maze.txt
+PERFECT=True
