@@ -19,7 +19,7 @@ def write_maze(maze_generator: MazeGenerator,
         file.write(f"{maze_generator.exit[0]},{maze_generator.exit[1]}\n")
 
         # Write placeholder for the shortest path (e.g., "SWES")
-        file.write("SWES\n")
+        file.write("S\n")
 
         # # Write shortest path.
         # file.write("".join(path) + "\n")
