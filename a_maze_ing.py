@@ -7,22 +7,8 @@ from backend.maze_generator import MazeGenerator, MazeError
 from backend.config_parser import ConfigError
 from backend.save_to_file import write_maze
 
-def main():
-    # Load data
-    try:
-        grid, entry, exit_node, path_str = load_from_hex("front_end/01test_maze.txt")
-    except Exception as e:
-        print(f"Error loading maze: {e}")
-        return
-    points = []
-    if path_str:
-        points = path_string_to_points(entry, path_str)
-        
-    # Renderer
-    view = MazeRenderer(grid)
-    view.render(entry, exit_node, points)
 
-def temt():
+def main():
     if len(sys.argv) != 2:
         print("Usage: python3 a_maze_ing.py config.txt")
         sys.exit(1)
@@ -43,6 +29,21 @@ def temt():
     # Save the maze to a file
     write_maze(maze_generator, maze_generator.output_file)
     print(f"Maze saved to {maze_generator.output_file}")
+
+    # Load data
+    try:
+        grid, entry, exit_node, path_str = load_from_hex("maze.txt")
+    except Exception as e:
+        print(f"Error loading maze: {e}")
+        return
+    points = []
+    if path_str:
+        points = path_string_to_points(entry, path_str)
+        
+    # Renderer
+    view = MazeRenderer(grid)
+    view.render(entry, exit_node, points)
+
 
 if __name__ == "__main__":
     main()
