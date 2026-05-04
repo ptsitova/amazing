@@ -1,7 +1,15 @@
-from typing import List, Tuple
+MazeGrid = list[list[int]]
+MazePoint = tuple[int, int]
 
 
-def load_from_hex(filename: str) -> Tuple[List[List[int]], Tuple[int, int], Tuple[int, int], str]:
+def advance_point(point: MazePoint, step: MazePoint) -> MazePoint:
+    """Move one point by step (x, y)."""
+    point_x, point_y = point
+    step_x, step_y = step
+    return point_x + step_x, point_y + step_y
+
+
+def load_from_hex(filename: str) -> tuple[MazeGrid, MazePoint, MazePoint, str]:
     try:
         with open(filename, "r") as file:
             file_lines = []
@@ -10,7 +18,7 @@ def load_from_hex(filename: str) -> Tuple[List[List[int]], Tuple[int, int], Tupl
                 if stripped_line != "":
                     file_lines.append(stripped_line)
     except FileNotFoundError:
-        raise ValueError("File not found: " + filename)
+        raise FileNotFoundError("File not found: " + filename)
 
     if len(file_lines) < 3:
         raise ValueError("Invalid file format: not enough lines")
@@ -20,7 +28,7 @@ def load_from_hex(filename: str) -> Tuple[List[List[int]], Tuple[int, int], Tupl
     entry_line_str = file_lines[-3]
     grid_text_lines = file_lines[:-3]
 
-    def parse_coord(coord_text: str) -> Tuple[int, int]:
+    def parse_coord(coord_text: str) -> MazePoint:
         parts = coord_text.split(",", 1)
 
         if len(parts) != 2:
@@ -41,7 +49,7 @@ def load_from_hex(filename: str) -> Tuple[List[List[int]], Tuple[int, int], Tupl
     expected_row_length = None
 
     for row_text in grid_text_lines:
-        row: List[int] = []
+        row: list[int] = []
 
         for hex_char in row_text:
             try:
@@ -54,7 +62,9 @@ def load_from_hex(filename: str) -> Tuple[List[List[int]], Tuple[int, int], Tupl
         if expected_row_length is None:
             expected_row_length = len(row)
         elif len(row) != expected_row_length:
-            raise ValueError("Invalid grid: all rows must have the same length")
+            raise ValueError(
+                "Invalid grid: all rows must have the same length"
+            )
 
         grid.append(row)
 
@@ -64,17 +74,24 @@ def load_from_hex(filename: str) -> Tuple[List[List[int]], Tuple[int, int], Tupl
     return grid, entry, exit_node, path_string
 
 
-def path_string_to_points(entry: Tuple[int, int], path_string: str) -> List[Tuple[int, int]]:
-    """Convert a compact path string EESSW into list of (x,y) points.
-    """
-    points: List[Tuple[int, int]] = []
+def path_string_to_points(
+    entry: MazePoint,
+    path_string: str,
+) -> list[MazePoint]:
+    """Convert path string ESSW into a list of (x, y) points."""
+    points: list[MazePoint] = []
     direction_map = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}
-    current_x, current_y = entry if entry else (0, 0)
+    if entry:
+        current_x, current_y = entry
+    else:
+        current_x, current_y = 0, 0
     points.append((current_x, current_y))
 
     for step_char in (path_string or "").upper():
         if step_char in direction_map:
-            delta_x, delta_y = direction_map[step_char]
-            current_x, current_y = current_x + delta_x, current_y + delta_y
+            current_x, current_y = advance_point(
+                (current_x, current_y),
+                direction_map[step_char],
+            )
             points.append((current_x, current_y))
     return points

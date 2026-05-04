@@ -1,0 +1,127 @@
+from front_end.hex_converter import load_from_hex, path_string_to_points
+from front_end.renderer import MazeRenderer
+
+MazeGrid = list[list[int]]
+MazePoint = tuple[int, int]
+MazePath = list[MazePoint]
+MazeState = dict[str, object]
+
+WALL_COLORS = [
+    ("Purple", "\033[105m  \033[0m"),
+    ("Blue", "\033[104m  \033[0m"),
+    ("Green", "\033[102m  \033[0m"),
+    ("Yellow", "\033[103m  \033[0m"),
+    ("Gray", "\033[100m  \033[0m"),
+]
+
+
+def load_maze_from_file(
+) -> tuple[MazeGrid, MazePoint, MazePoint, MazePath]:
+    """Read maze grid, entry, exit, and path from file"""
+    # Simple path to maze file
+    maze_file = "front_end/01test_maze.txt"
+    # Load maze data
+    grid, entry, exit_node, path_str = load_from_hex(maze_file)
+    # Convert path string to list of coordinates
+    path_points = path_string_to_points(entry, path_str) if path_str else []
+    return grid, entry, exit_node, path_points
+
+
+def create_initial_state() -> MazeState:
+    """Create app state with maze data and default settings."""
+    maze_grid, maze_entry, maze_exit, maze_path = load_maze_from_file()
+    
+    # All app data in one place
+    maze_state = {
+        "maze_grid": maze_grid,
+        "maze_entry": maze_entry,
+        "maze_exit": maze_exit,
+        "maze_path": maze_path,
+        "show_path": False,
+        "color_index": 0,  
+    }
+    return maze_state
+
+
+def display_maze(maze_state: MazeState) -> None:
+    """Draw the maze on screen with current settings"""
+    # Clear screen
+    print("\033[2J\033[H", end="")
+    
+    # Choose which path to show
+    if maze_state["show_path"]:
+        path_to_show = maze_state["maze_path"]
+    else:
+        path_to_show = []
+    
+    # Get current wall color
+    current_color = WALL_COLORS[maze_state["color_index"]][1]
+    
+    # Draw maze
+    renderer = MazeRenderer(maze_state["maze_grid"], wall_token=current_color)
+    renderer.render(
+        maze_state["maze_entry"],
+        maze_state["maze_exit"],
+        path_to_show,
+    )
+
+
+def reload_maze_data(maze_state: MazeState) -> None:
+    """Read maze file again and update state"""
+    maze_grid, maze_entry, maze_exit, maze_path = load_maze_from_file()
+    maze_state["maze_grid"] = maze_grid
+    maze_state["maze_entry"] = maze_entry
+    maze_state["maze_exit"] = maze_exit
+    maze_state["maze_path"] = maze_path
+
+
+def move_to_next_color(maze_state: MazeState) -> None:
+    """Switch wall color to the next option."""
+    current_index = maze_state["color_index"]
+    maze_state["color_index"] = (current_index + 1) % len(WALL_COLORS)
+
+
+def run_menu(maze_state: MazeState) -> None:
+    """Main loop show maze and handle user choices"""
+    # Show maze at start
+    display_maze(maze_state)
+    print()
+    print("== A-Maze-ing ==")
+
+    while True:
+        # Show menu
+        print("1. Reload maze from file")
+        print("2. Show or hide the path")
+        print("3. Change wall colors")
+        print("4. Exit")
+        print()
+
+        choice = input("Choose an option: ").strip()
+
+        if choice == "1":
+            # User wants a new maze
+            try:
+                reload_maze_data(maze_state)
+                display_maze(maze_state)
+                print()
+            except FileNotFoundError as error:
+                print(f"Maze file error: {error}")
+            except ValueError as error:
+                print(f"Maze data error: {error}")
+                
+        elif choice == "2":
+            # User wants to toggle path
+            maze_state["show_path"] = not maze_state["show_path"]
+            display_maze(maze_state)
+            print()
+            
+        elif choice == "3":
+            # change wall color
+            move_to_next_color(maze_state)
+            display_maze(maze_state)
+            print()
+            
+        elif choice == "4":
+            # wants to exit
+            print("\033[2J\033[H", end="")
+            break

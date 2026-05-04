@@ -1,20 +1,29 @@
-from front_end.hex_converter import load_from_hex, path_string_to_points
-from front_end.renderer import MazeRenderer
+from front_end.menu import create_initial_state, run_menu
 
-def main():
-    # Load data
+
+def main() -> None:
+    """Run the maze app."""
+    # Create initial state 
     try:
-        grid, entry, exit_node, path_str = load_from_hex("front_end/01test_maze.txt")
-    except Exception as e:
-        print(f"Error loading maze: {e}")
+        maze_state = create_initial_state()
+    except FileNotFoundError as error:
+        print(f"Maze file error: {error}")
         return
-    points = []
-    if path_str:
-        points = path_string_to_points(entry, path_str)
-        
-    # Renderer
-    view = MazeRenderer(grid)
-    view.render(entry, exit_node, points)
+    except ValueError as error:
+        print(f"Maze data error: {error}")
+        return
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+        return
+
+    # interactive menu
+    try:
+        run_menu(maze_state)
+    except KeyboardInterrupt:
+        print()
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+
 
 if __name__ == "__main__":
     main()
