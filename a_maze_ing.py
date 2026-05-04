@@ -1,43 +1,34 @@
-def draw_maze(maze):
-    for y in range(len(maze)):
-        top_line = '*'
-        for x in range(len(maze[y])):
-            top, _, _, _ = cell_to_ascii(maze[y][x])
-            top_line += top
-        print(top_line)
+#!/usr/bin/env python3
 
-        middle_line = ''
-        for x in range(len(maze[y])):
-            _, right, _, left = cell_to_ascii(maze[y][x])
-            middle_line += left + '   '
-        middle_line += right
-        print(middle_line)
-
-    bottom_line = '*'
-    for x in range(len(maze[0])):
-        _, _, bottom, _ = cell_to_ascii(maze[-1][x])
-        bottom_line += bottom
-    print(bottom_line)
+import sys
+from pathlib import Path
+from backend.maze_generator import MazeGenerator, MazeError
+from backend.config_parser import ConfigError
+from backend.save_to_file import write_maze
 
 
-class Cell:
-    def __init__(self):
-        self.north = True
-        self.east = True
-        self.south = True
-        self.west = True
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 a_maze_ing.py config.txt")
+        sys.exit(1)
+
+    config_file_path = Path(sys.argv[1])
+
+    # Parse config file and generate the maze
+    try:
+        maze_generator = MazeGenerator(config_file_path)
+        
+    except ConfigError or MazeError as e:
+        print(f"ERROR: {e}")
+        sys.exit(1)
+
+    # Print the maze in ASCII format for visualization
+    # maze_generator.print_maze()
+
+    # Save the maze to a file
+    write_maze(maze_generator, maze_generator.output_file)
+    print(f"Maze saved to {maze_generator.output_file}")
 
 
-def cell_to_ascii(cell):
-    top = '---*' if cell.north else '   *'
-    right = '|' if cell.east else ' '
-    bottom = '---*' if cell.south else '   *'
-    left = '|' if cell.west else ' '
-
-    return top, right, bottom, left
-
-
-# Example usage
-width, height = 15, 15
-maze = [[Cell() for _ in range(width)] for _ in range(height)]
-draw_maze(maze)
+if __name__ == "__main__":
+    main()
