@@ -1,5 +1,4 @@
-from front_end.hex_converter import load_from_hex
-from front_end.path_algo import Pathfinder
+from front_end.hex_converter import load_from_hex, path_string_to_points
 from front_end.renderer import MazeRenderer
 
 def main():
@@ -11,8 +10,7 @@ def main():
         return
     points = []
     if path_str:
-        solver = Pathfinder(grid)
-        points = solver.get_points_from_string(entry, path_str)
+        points = path_string_to_points(entry, path_str)
         
     # Renderer
     view = MazeRenderer(grid)

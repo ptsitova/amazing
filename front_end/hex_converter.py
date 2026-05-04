@@ -62,3 +62,22 @@ def load_from_hex(filename: str) -> Tuple[List[List[int]], Tuple[int, int], Tupl
         raise ValueError("Invalid grid: empty maze")
 
     return grid, entry, exit_node, path
+
+
+def path_string_to_points(entry: Tuple[int, int], path_string: str) -> List[Tuple[int, int]]:
+    """Convert a compact path string (e.g. 'EESSW') into list of (x,y) points.
+
+    Kept here as a small utility used by the renderer/runner. If in the
+    future you need full pathfinding, extract into a separate module.
+    """
+    points: List[Tuple[int, int]] = []
+    direction_map = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}
+    cx, cy = entry if entry else (0, 0)
+    points.append((cx, cy))
+
+    for char in (path_string or "").upper():
+        if char in direction_map:
+            dx, dy = direction_map[char]
+            cx, cy = cx + dx, cy + dy
+            points.append((cx, cy))
+    return points
