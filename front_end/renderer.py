@@ -57,6 +57,5 @@ class MazeRenderer:
         for dr in range(h_range):
             for dc in range(w_range):
                 if r+dr < len(canvas) and c+dc < len(canvas[0]):
-                    # Priority for 42: don't overwrite special token with regular wall
                     if canvas[r+dr][c+dc] != self.special_token:
                         canvas[r+dr][c+dc] = token
