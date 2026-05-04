@@ -1,56 +1,62 @@
-# from mock_maze import GRIDe
 import random
 
-
-class MazeVisualizer:
-    def __init__(self, maze_grid):
-        self.maze = maze_grid
+class MazeRenderer:
+    def __init__(self, grid):
+        self.grid = grid
         self.reset = "\033[0m"
-        colors = [
-            "\033[31m", "\033[32m", "\033[33m", "\033[34m", "\033[35m", "\033[36m"
-            ]
-        self.current_color = random.choice(colors)
+        
+        # background colors for regular walls
+        pastel_bgs = ["\033[105m", "\033[104m", "\033[102m", "\033[106m"]
+        self.wall_token = f"{random.choice(pastel_bgs)}  {self.reset}"
+        
+        # 42 walls f
+        self.special_token = "\033[47m  \033[0m" 
+        
+        # Path
+        self.path_token = "\033[41m  \033[0m"
+        
+        # Entry/Exit
+        self.entry_token = "\033[41m\033[97mEE\033[0m"
+        self.exit_token = "\033[41m\033[97mXX\033[0m"
 
-    def draw_maze(self):
-        for row in self.maze:
-            # Render the top horizontal boundaries (North walls)
-            top_line = ""
-            for cell in row:
-                # If bit 1 is set, draw a wall
-                if cell & 1:
-                    top_line += f"{self.current_color}+---{self.reset}"
-                else:
-                    top_line += "+   "
-            print(top_line + "+")
+    def render(self, entry, exit_node, path_points):
+        h, w = len(self.grid), len(self.grid[0])
+        canvas = [["  " for _ in range(w * 2 + 1)] for _ in range(h * 2 + 1)]
 
-            # Render the vertical boundaries (West and East walls)
-            middle_line = ""
-            # cell != last sell in row prev. itteration
-            for cell in row:
-                # bit 8 is set, draw a wall on the left side.
-                if cell & 8:
-                    middle_line += "|   "
-                else:
-                    middle_line += "    "
+        # Drawing walls
+        for y in range(h):
+            for x in range(w):
+                cell = self.grid[y][x]
+                
+                # Check for 42
+                token = self.special_token if cell == 15 else self.wall_token
+                
+                if cell & 1: self._fill(canvas, y*2, x*2, 1, 3, token)
+                if cell & 4: self._fill(canvas, y*2+2, x*2, 1, 3, token)
+                if cell & 8: self._fill(canvas, y*2, x*2, 3, 1, token)
+                if cell & 2: self._fill(canvas, y*2, x*2+2, 3, 1, token)
 
-            # Check the last cell's East wall (2) to close the row visual
-            if row[-1] & 2:
-                middle_line += "|"
-            else:
-                middle_line += " "
-            print(middle_line)
+        # Drawing path
+        for i, (x, y) in enumerate(path_points):
+            if 0 <= x < w and 0 <= y < h:
+                canvas[y * 2 + 1][x * 2 + 1] = self.path_token
+                if i + 1 < len(path_points):
+                    nx, ny = path_points[i+1]
+                    canvas[y*2+1 + (ny-y)][x*2+1 + (nx-x)] = self.path_token
 
-        # Render the very last bottom boundary of the maze (South walls)
-        bottom_line = ""
-        for cell in self.maze[-1]:
-            # If bit 4 is set, draw the bottom wall.
-            if cell & 4:
-                bottom_line += "+---"
-            else:
-                bottom_line += "+   "
-        print(bottom_line + "+")
+        # Entry/Exit
+        if entry:
+            canvas[entry[1]*2+1][entry[0]*2+1] = self.entry_token
+        if exit_node:
+            canvas[exit_node[1]*2+1][exit_node[0]*2+1] = self.exit_token
 
+        for row in canvas:
+            print("".join(row))
 
-if __name__ == "__main__":
-    visualizer = MazeVisualizer(GRID)
-    visualizer.draw_maze()
+    def _fill(self, canvas, r, c, h_range, w_range, token):
+        for dr in range(h_range):
+            for dc in range(w_range):
+                if r+dr < len(canvas) and c+dc < len(canvas[0]):
+                    # Priority for 42: don't overwrite special token with regular wall
+                    if canvas[r+dr][c+dc] != self.special_token:
+                        canvas[r+dr][c+dc] = token

@@ -1,25 +1,24 @@
-# a_maze_ing.py
-
-from front_end.mock_maze import GRID
-from front_end.renderer import MazeVisualizer
-from front_end.file_output import save_to_hex
-from front_end.config_parser import read_config
-
+from front_end.hex_converter import load_from_hex
+from front_end.path_algo import Pathfinder
+from front_end.renderer import MazeRenderer
 
 def main():
+    # Load data
     try:
-        w, h = read_config("config.txt")
-    except Exception:
-        print("file error bla bla")
-
-    visualizer = MazeVisualizer(GRID)
-    visualizer.draw_maze()
-
-    try:
-        save_to_hex("test_maze.txt", GRID)
-    except:
-        pass
-
+        grid, entry, exit_node, path_str = load_from_hex("front_end/01test_maze.txt")
+    except Exception as e:
+        print(f"Error loading maze: {e}")
+        return
+    
+    solver = Pathfinder(grid)
+    if path_str:
+        points = solver.get_points_from_string(entry, path_str)
+    else:
+        points = solver.find_bfs_path(entry, exit_node)
+        
+    # Renderer
+    view = MazeRenderer(grid)
+    view.render(entry, exit_node, points)
 
 if __name__ == "__main__":
     main()
