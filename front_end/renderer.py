@@ -1,36 +1,26 @@
-import random
-
-
-Grid = list[list[int]]
-Point = tuple[int, int]
-
-
 class MazeRenderer:
     def __init__(
         self,
-        grid: Grid,
-        wall_token: str | None = None,
-        special_token: str | None = None,
-        path_token: str | None = None,
-        entry_token: str | None = None,
-        exit_token: str | None = None,
+        grid: list[list[int]],
+        wall_token: str,
+        special_token: str = "\033[47m  \033[0m",
+        path_token: str = "\033[41m  \033[0m",
+        entry_token: str = "\033[41m\033[97mEE\033[0m",
+        exit_token: str = "\033[41m\033[97mXX\033[0m",
     ) -> None:
         self.grid = grid
         self.reset = "\033[0m"
-
-        pastel_bgs = ["\033[105m", "\033[104m", "\033[102m", "\033[106m"]
-        default_wall = f"{random.choice(pastel_bgs)}  {self.reset}"
-        self.wall_token = wall_token or default_wall
-        self.special_token = special_token or "\033[47m  \033[0m"
-        self.path_token = path_token or "\033[41m  \033[0m"
-        self.entry_token = entry_token or "\033[41m\033[97mEE\033[0m"
-        self.exit_token = exit_token or "\033[41m\033[97mXX\033[0m"
+        self.wall_token = wall_token
+        self.special_token = special_token
+        self.path_token = path_token
+        self.entry_token = entry_token
+        self.exit_token = exit_token
 
     def render(
         self,
-        entry_point: Point,
-        exit_point: Point,
-        path_points: list[Point],
+        entry_point: tuple[int, int],
+        exit_point: tuple[int, int],
+        path_points: list[tuple[int, int]],
     ) -> None:
         grid_height, grid_width = len(self.grid), len(self.grid[0])
         canvas = [
@@ -42,13 +32,13 @@ class MazeRenderer:
         for row_index in range(grid_height):
             for col_index in range(grid_width):
                 cell_value = self.grid[row_index][col_index]
-                
+
                 # Special cell check
                 if cell_value == 15:
                     token = self.special_token
                 else:
                     token = self.wall_token
-                
+
                 self._draw_cell_walls(
                     canvas,
                     row_index,
@@ -109,7 +99,7 @@ class MazeRenderer:
         cell_value: int,
         token: str,
     ) -> None:
-        """Draw all visible walls for one maze cell."""
+        """Draw all visible walls for one maze cell"""
         if cell_value & 1:
             self._fill(canvas, row_index * 2, col_index * 2, 1, 3, token)
         if cell_value & 4:
