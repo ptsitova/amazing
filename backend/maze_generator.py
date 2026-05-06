@@ -38,12 +38,10 @@ class MazeGenerator:
         center_x: int =                         (self.width // 2) - 4
         center_y: int =                         (self.height // 2) - 3
 
-        try:
-            if self.width < MIN_WIDTH or self.height < MIN_HEIGHT:
-                raise MazeError(f"Maze size ({self.width} x {self.height}) " +
-                                "does not allow to place the 42 logo inside.")
-        except MazeError as e:
-            print(f"ERROR: {e} Minimum size is {MIN_WIDTH}x{MIN_HEIGHT}.")
+        if self.width < MIN_WIDTH or self.height < MIN_HEIGHT:
+            print(f"ERROR: Maze size ({self.width} x {self.height})" +
+                "does not allow to place the 42 logo inside." +
+                f" Minimum size is {MIN_WIDTH}x{MIN_HEIGHT}.")
             return logo_position
 
         logo_cells = [
@@ -60,6 +58,13 @@ class MazeGenerator:
             x = center_x + logo_x
             y = center_y + logo_y
             logo_position.add((x, y))
+
+        if self.entry in logo_position:
+            print(f"Maze entry point {self.entry} is inside of the logo")
+            exit()
+        if self.exit in logo_position:
+            print(f"Maze exit point {self.exit} is inside of the logo")
+            exit()
 
         return logo_position
 
