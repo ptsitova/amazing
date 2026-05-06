@@ -1,6 +1,9 @@
 from front_end.hex_converter import load_from_hex, path_string_to_points
 from front_end.renderer import MazeRenderer
 from front_end.state import MazeState
+from backend.maze_generator import MazeGenerator
+from backend.save_to_file import write_maze
+from pathlib import Path
 
 WALL_COLORS = [
     ("Purple", "\033[105m  \033[0m"),
@@ -26,7 +29,7 @@ def load_maze_from_file() -> (
 ):
     """Read maze grid, entry, exit, and path from file"""
     # Simple path to maze file
-    maze_file = "front_end/01test_maze.txt"
+    maze_file = "maze.txt"
     grid, entry, exit_node, path_str = load_from_hex(maze_file)
     # Convert path string to list of coordinates
     path_points = path_string_to_points(entry, path_str) if path_str else []
@@ -92,7 +95,10 @@ Read maze file again and update state
 
 
 def reload_maze_data(maze_state: MazeState) -> None:
-    print("== A-Maze-ing ==")
+
+    maze_generator = MazeGenerator(Path("config.txt"))
+    write_maze(maze_generator, maze_generator.output_file)
+# here we ipmlement algo part
     maze_grid, maze_entry, maze_exit, maze_path = load_maze_from_file()
     maze_state.maze_grid = maze_grid
     maze_state.maze_entry = maze_entry
@@ -117,10 +123,10 @@ def run_menu(maze_state: MazeState) -> None:
     # Show maze at start
     display_maze(maze_state)
     print()
-    print("== A-Maze-ing ==")
 
     while True:
         # Show menu
+        print("== A-Maze-ing ==")
         print("1. Reload maze from file")
         print("2. Show or hide the path")
         print("3. Change wall colors")
@@ -133,7 +139,6 @@ def run_menu(maze_state: MazeState) -> None:
             # User wants a new maze
             try:
                 reload_maze_data(maze_state)
-
                 display_maze(maze_state)
                 print()
             except FileNotFoundError as error:
