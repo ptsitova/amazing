@@ -4,9 +4,12 @@
 # Lines starting with # are comments and must be ignored.
 #
 # The following keys are mandatory:
-WIDTH=25
-HEIGHT=25
+WIDTH=50
+HEIGHT=50
 ENTRY= 2,3
-EXIT=8, 9  
+EXIT=20, 20  
 OUTPUT_FILE=Maze.txt
-PERFECT=TruE 
+PERFECT=False
+SEED=42
+
+# venv, 3*3 cells, package generation

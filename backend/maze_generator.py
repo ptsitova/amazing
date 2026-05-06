@@ -1,6 +1,7 @@
 import random
 from backend.config_parser import parse_config_file, Config
 from pathlib import Path
+from collections import deque
 
 
 class MazeError(Exception):
@@ -60,8 +61,6 @@ class MazeGenerator:
             y = center_y + logo_y
             logo_position.add((x, y))
 
-        # print(f"logo_position: {logo_position}")
-
         return logo_position
 
     def _initialize_maze(self) -> list[list[int]]:
@@ -79,29 +78,29 @@ class MazeGenerator:
         x, y = self.entry
         building_path: list[tuple[int, int]] = [(x, y)]
         visited: set[tuple[int, int]] = {(x, y)}
-        found_exit: bool = False
 
-        while building_path and not found_exit:
+        while building_path:
             x, y = building_path[-1] # check the top of the stack
             unvisited: list[tuple[int, int]] = self._unvisited_neighbours(x, y, visited)
 
-            # print(f"BUILDING: {building_path}")
-            # print(f"SHORTEST: {self.shortest_path}")
             if unvisited:
                 new_x, new_y = random.choice(unvisited)
                 self._remove_wall_between(x, y, new_x, new_y)
                 visited.add((new_x, new_y))
                 building_path.append((new_x, new_y))
 
+                # Save the shortest path if exit is reached
                 if (new_x, new_y) == self.exit:
-                    self.shortest_path = building_path.copy()  # Save the path
-                    found_exit = True
+                    self.shortest_path = building_path.copy()
 
             else:
                 building_path.pop() # no unvisited neighbours >>> walk back
 
         if not self.perfect:
             self._unperfect_the_maze()
+            print(f"Shortest path for perfect: {self.shortest_path}")
+            self.shortest_path = self._imperfect_maze_solver()
+            print(f"Shortest path for imperfect: {self.shortest_path}")
 
 
     def _unvisited_neighbours(self,
@@ -110,15 +109,15 @@ class MazeGenerator:
                               visited: set) -> list[tuple[int, int]]:
         """Finds and returns (as a list) all the adjacent cells with closed walls between them and (x, y)."""
         neighbours: list[tuple[int, int]] = []
-        directions: list[tuple[int, int]] = [
-            (0, -1),    # north
-            (1, 0),     # east
-            (0, 1),     # south
-            (-1, 0),    # west
+        directions: list[tuple[int, int, int]] = [
+            (0, -1, 0b0001),    # north
+            (1, 0, 0b0010),     # east
+            (0, 1, 0b0100),     # south
+            (-1, 0, 0b1000),    # west
             ]
         random.shuffle(directions) # method for shuffling list, no new list being created
 
-        for direction_x, direction_y in directions:
+        for direction_x, direction_y, wall_bit in directions:
             new_x = x + direction_x
             new_y = y + direction_y
             if (new_x < 0 or new_x >= self.width or
@@ -126,7 +125,7 @@ class MazeGenerator:
                 (new_x, new_y) in visited or
                 (new_x, new_y) in self.logo):
                 continue # skip this cell
-            else:
+            if self.maze[y][x] & wall_bit:
                 neighbours.append((new_x, new_y))
         return neighbours
 
@@ -216,6 +215,67 @@ class MazeGenerator:
                     self._remove_wall_between(x, y, new_x, new_y)
                     visited_dead_ends.add((x, y))
 
+    def _imperfect_maze_solver(self) -> list[list[int]]:
+        """Find the shortest path from entry to exit using BFS - Breadth-First Search."""
+        directions: list[tuple[int, int, int]] = [
+            (0, -1, 0b0001),    # north
+            (1, 0, 0b0010),     # east
+            (0, 1, 0b0100),     # south
+            (-1, 0, 0b1000),    # west
+            ]
+        # Queue for BFS: stores (x, y, path)
+        queue: deque[tuple[int, int, list[tuple[int, int]]]] = deque()
+        queue.append((self.entry[0], self.entry[1], [self.entry]))
+        visited: set[tuple[int, int]] = set()
+        visited.add(self.entry)
+
+        while queue:
+            x, y, path = queue.popleft()
+
+            if (x, y) == self.exit: # Check for Exit cell is reached
+                self.shortest_path = path  # Store directly
+                print("BREAKPOINT - 2")
+                breakpoint()
+                return
+            
+            for direction_x, direction_y, wall_bit in directions:
+                new_x = x + direction_x
+                new_y = y + direction_y
+                print(f"BREAKPOINT - 3 {direction_x} {direction_y}")
+                breakpoint()
+                if 0 <= new_x < self.width and 0 <= new_y < self.height:
+                    continue # skip this cell
+                if ((new_x, new_y) in visited or
+                    (new_x, new_y) in self.logo):
+                    continue # skip this cell
+                # Check which wall is open
+                if direction_x == 1:  # --------------------------East
+                    if not (self.maze[y][x] & wall_bit):
+                        visited.add((new_x, new_y))
+                        queue.append((new_x, new_y, path + [(new_x, new_y)]))
+                        print("BREAKPOINT - East")
+                        breakpoint()
+                elif direction_x == -1:  # -----------------------West
+                    if not (self.maze[y][x] & wall_bit):
+                        visited.add((new_x, new_y))
+                        queue.append((new_x, new_y, path + [(new_x, new_y)]))
+                        print("BREAKPOINT - West")
+                        breakpoint()
+                elif direction_y == -1:  # -----------------------North
+                    if not (self.maze[y][x] & wall_bit):
+                        visited.add((new_x, new_y))
+                        queue.append((new_x, new_y, path + [(new_x, new_y)]))
+                        print("BREAKPOINT - North")
+                        breakpoint()
+                elif direction_y == 1:  # ------------------------South
+                    if not (self.maze[y][x] & wall_bit):
+                        visited.add((new_x, new_y))
+                        queue.append((new_x, new_y, path + [(new_x, new_y)]))
+                        print("BREAKPOINT - South")
+                        breakpoint()
+        print("BREAKPOINT - 4")
+        breakpoint()
+        return path # If no path found
 
 if __name__ == "__main__":
     parse_config_file(Path("../config.txt"), debug=True)

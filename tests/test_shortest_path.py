@@ -100,7 +100,7 @@ def find_shortest_path(maze: list[list[int]], entry: tuple[int, int], exit_: tup
                         if not (maze[y][x] & 0b0100):  # South wall of (x,y) is open
                             visited.add((nx, ny))
                             queue.append((nx, ny, path + [(nx, ny)]))
-    return path  # No path found
+    return []  # No path found
 
 
 def path_to_directions(path: list[tuple[int, int]]) -> str:
