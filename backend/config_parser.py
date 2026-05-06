@@ -156,8 +156,8 @@ def parse_config_file(file_path: Path,
                 key, value = line.split("=", maxsplit=1)
                 data[key.strip()] = value.strip()
         config_data = validate_config_file(data)
-        if debug:
-            print(config_data)
+        # if debug:
+        #     print(config_data)
         return config_data
 
     except FileNotFoundError:

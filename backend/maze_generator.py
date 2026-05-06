@@ -58,7 +58,7 @@ class MazeGenerator:
             y = center_y + logo_y
             logo_position.add((x, y))
 
-        print(f"logo_position: {logo_position}")
+        # print(f"logo_position: {logo_position}")
 
         return logo_position
 
@@ -73,7 +73,7 @@ class MazeGenerator:
 
     def _generate(self):
         """Generate the maze using Recursive Backtracker algorithm or Depth-first search."""
-        print(f"Initialized maze: {self.maze}")
+        # print(f"Initialized maze: {self.maze}")
         x, y = self.entry
 
         # # Open a random wall for the entry cell (since it's not on the border)
@@ -193,7 +193,7 @@ class MazeGenerator:
         EAST: int =  0b0010
         SOUTH: int = 0b0100
         WEST: int =  0b1000
-        print(f"Opening {direction} wall at ({x}, {y}): {self.maze[y][x]:04b} -> ", end="")
+        # print(f"Opening {direction} wall at ({x}, {y}): {self.maze[y][x]:04b} -> ", end="")
         if direction == "North":
             self.maze[y][x] &= ~NORTH
 
@@ -212,7 +212,7 @@ class MazeGenerator:
         
         # Ensure the cell value is restricted to 4 bits
         # self.maze[y][x] &= 0b1111
-        print(f"{self.maze[y][x]:04b}")
+        # print(f"{self.maze[y][x]:04b}")
         
     def _unperfect_the_maze(self) -> None:
         """Make all eligible dead-ends into straight corridors."""

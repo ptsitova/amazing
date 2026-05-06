@@ -4,7 +4,7 @@ from backend.maze_generator import MazeGenerator
 def write_maze(maze_generator: MazeGenerator,
                output_path: Path) -> None:
     """Write the maze to maze.txt file using required format."""
-    print(maze_generator.maze)
+    # print(maze_generator.maze)
     with open(output_path, 'w') as file:
         # Write generated maze using one hexadecimal digit per cell.
         for row in maze_generator.maze:
