@@ -15,6 +15,7 @@ WALL_COLORS = [
 """""""""""""""""""""""""""""""""""""""
 =========== 2 ===========
 a function that extracts the required data
+and after it we put data in a box MazeState
 
 """""""""""""""""""""""""""""""""""""""
 
@@ -38,7 +39,7 @@ def load_maze_from_file() -> (
 
 """""""""""""""""""""""""""""""""""""""
 =========== 1 ===========
-a function that return dataclass for initial maze
+function that return dataclass for initial maze
 
 """""""""""""""""""""""""""""""""""""""
 
