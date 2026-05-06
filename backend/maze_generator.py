@@ -215,7 +215,7 @@ class MazeGenerator:
                     self._remove_wall_between(x, y, new_x, new_y)
                     visited_dead_ends.add((x, y))
 
-    def _imperfect_maze_solver(self) -> list[list[int]]:
+    def _imperfect_maze_solver(self) -> list[tuple[int, int]]:
         """Find the shortest path from entry to exit using BFS - Breadth-First Search."""
         directions: list[tuple[int, int, int]] = [
             (0, -1, 0b0001),    # north
@@ -234,48 +234,36 @@ class MazeGenerator:
 
             if (x, y) == self.exit: # Check for Exit cell is reached
                 self.shortest_path = path  # Store directly
-                print("BREAKPOINT - 2")
-                breakpoint()
-                return
+                return path
             
             for direction_x, direction_y, wall_bit in directions:
-                new_x = x + direction_x
-                new_y = y + direction_y
-                print(f"BREAKPOINT - 3 {direction_x} {direction_y}")
-                breakpoint()
-                if 0 <= new_x < self.width and 0 <= new_y < self.height:
-                    continue # skip this cell
-                if ((new_x, new_y) in visited or
-                    (new_x, new_y) in self.logo):
-                    continue # skip this cell
-                # Check which wall is open
-                if direction_x == 1:  # --------------------------East
-                    if not (self.maze[y][x] & wall_bit):
-                        visited.add((new_x, new_y))
-                        queue.append((new_x, new_y, path + [(new_x, new_y)]))
-                        print("BREAKPOINT - East")
-                        breakpoint()
-                elif direction_x == -1:  # -----------------------West
-                    if not (self.maze[y][x] & wall_bit):
-                        visited.add((new_x, new_y))
-                        queue.append((new_x, new_y, path + [(new_x, new_y)]))
-                        print("BREAKPOINT - West")
-                        breakpoint()
-                elif direction_y == -1:  # -----------------------North
-                    if not (self.maze[y][x] & wall_bit):
-                        visited.add((new_x, new_y))
-                        queue.append((new_x, new_y, path + [(new_x, new_y)]))
-                        print("BREAKPOINT - North")
-                        breakpoint()
-                elif direction_y == 1:  # ------------------------South
-                    if not (self.maze[y][x] & wall_bit):
-                        visited.add((new_x, new_y))
-                        queue.append((new_x, new_y, path + [(new_x, new_y)]))
-                        print("BREAKPOINT - South")
-                        breakpoint()
-        print("BREAKPOINT - 4")
-        breakpoint()
-        return path # If no path found
+                if not self.maze[y][x] & wall_bit:
+                    new_x = x + direction_x
+                    new_y = y + direction_y
+                    if not (0 <= x < self.width and 0 <= y < self.height):
+                        continue # skip this cell
+                    if ((new_x, new_y) in visited or
+                        (new_x, new_y) in self.logo):
+                        continue # skip this cell
+                    visited.add((new_x, new_y))
+                    queue.append((new_x, new_y, path + [(new_x, new_y)]))
+
+        return [] # If no path found
 
 if __name__ == "__main__":
     parse_config_file(Path("../config.txt"), debug=True)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
