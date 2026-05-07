@@ -224,3 +224,13 @@ Your program must handle all errors gracefully
 
 ***
 
+# Explicitly open a wall for the entry cell (since it's not on the border)
+    directions = [("North", 0, -1), ("East", 1, 0), ("South", 0, 1), ("West", -1, 0)]
+    random.shuffle(directions)
+    for direction, dx, dy in directions:
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < self.width and 0 <= ny < self.height and (nx, ny) not in self.logo:
+            self._remove_wall_between(x, y, nx, ny)
+            visited.add((nx, ny))
+            building_path.append((nx, ny))
+            break  # Open only one wall
