@@ -1,7 +1,7 @@
 import sys
 import random
 from pathlib import Path
-from typing import NamedTuple, Literal
+from typing import NamedTuple, Literal, Any
 
 
 class ConfigError(Exception):
@@ -15,7 +15,7 @@ class Config(NamedTuple):
     exit:           tuple[int, int]
     output_file:    str
     perfect:        bool
-    seed:           int
+    seed:           Any
 
 
 # Parsing - process of analyzing  a sequence of symbols, such as source code
@@ -119,10 +119,9 @@ def validate_config_file(data: dict[str, str]) -> Config:
     perfect = parse_bool(data["PERFECT"], "PERFECT")
     # ---------------------------------------- usage of the same seed
     if "SEED" in data:
-        seed = parse_number(data["SEED"], "SEED")
+        seed = data["SEED"]
     else:
         seed = random.random()
-    # seed = parse_number(data.get("SEED", "0"), "SEED")
 
     return Config(width, height, entry, exit, output_file, perfect, seed)
 
@@ -168,6 +167,9 @@ def parse_config_file(file_path: Path,
     except ConfigError as e:
         print(f"ERROR: Configuration file is not valid. {e}")
         sys.exit()
+
+    except PermissionError:
+        raise ConfigError(f"Permissions to file {file_path} are denied.")
 
 
 if __name__ == "__main__":

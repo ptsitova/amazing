@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from backend.maze_generator import MazeGenerator, MazeError
 from backend.config_parser import ConfigError
-from backend.save_to_file import write_maze
+from backend.save_to_file import write_maze, SaveToFileError
 
 
 def main():
@@ -18,8 +18,12 @@ def main():
     # Parse config file and generate the maze
     try:
         maze_generator = MazeGenerator(config_file_path)
-        
-    except ConfigError or MazeError as e:
+
+    except ConfigError as e:
+        print(f"ERROR: {e}")
+        sys.exit(1)
+   
+    except MazeError as e:
         print(f"ERROR: {e}")
         sys.exit(1)
 
@@ -27,8 +31,11 @@ def main():
     # maze_generator.print_maze()
 
     # Save the maze to a file
-    write_maze(maze_generator, maze_generator.output_file)
-    print(f"Maze saved to {maze_generator.output_file}")
+    try:
+        write_maze(maze_generator, maze_generator.output_file)
+        print(f"Maze saved to {maze_generator.output_file}")
+    except SaveToFileError as e:
+        print(f"ERROR: {e}")
 
     # Load data
     try:
