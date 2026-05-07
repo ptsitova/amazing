@@ -60,10 +60,10 @@ class MazeGenerator:
             logo_position.add((x, y))
 
         if self.entry in logo_position:
-            print(f"Maze entry point {self.entry} is inside of the logo")
-            exit()
+            print(f"Maze entry point {self.entry} is inside of the 42 logo")
+            raise MazeError("Coludn't generate a maze")
         if self.exit in logo_position:
-            print(f"Maze exit point {self.exit} is inside of the logo")
+            print(f"Maze exit point {self.exit} is inside of the 42 logo")
             exit()
 
         return logo_position
@@ -103,9 +103,10 @@ class MazeGenerator:
 
         if not self.perfect:
             self._unperfect_the_maze()
-            print(f"Shortest path for perfect: {self.shortest_path}")
-            self.shortest_path = self._imperfect_maze_solver()
-            print(f"Shortest path for imperfect: {self.shortest_path}")
+            # -------------------------------Check for 3x3 or larger open areas
+            while self._has_large_open_areas():
+                self._unperfect_the_maze() # Go again
+            self._imperfect_maze_solver()
 
 
     def _unvisited_neighbours(self,
@@ -203,10 +204,7 @@ class MazeGenerator:
 
                 cell: int = self.maze[y][x]
 
-                if cell not in DEAD_END:
-                    continue
-
-                if (x, y) in self.logo:
+                if cell not in DEAD_END or (x, y) in self.logo:
                     continue
 
                 # Get the direction in which the wall should be removed
@@ -220,15 +218,41 @@ class MazeGenerator:
                     self._remove_wall_between(x, y, new_x, new_y)
                     visited_dead_ends.add((x, y))
 
-    def _imperfect_maze_solver(self) -> list[tuple[int, int]]:
+    def _has_large_open_areas(self) -> bool:
+        """Check if the maze has any 3x3 (or larger) fully open areas."""
+        for y in range(self.height - 2):
+            for x in range(self.width - 2):
+                # Check if the current 3x3 block is fully open
+                open_area: bool = True
+                # For a given cell (x, y), the loop checks all 9 cells in maze
+                for direction_y in range(3):
+                    for direction_x in range(3):
+                        new_x = x + direction_x
+                        new_y = y + direction_y
+
+                        if (new_x, new_y) in self.logo:
+                            open_area = False
+                            break # Skip logo cells
+
+                        if self.maze[new_y][new_x] != 0b0000:
+                            open_area = False
+                            break # Check if the cell has any walls
+                    if not open_area:
+                        break
+                if open_area:
+                    return open_area
+        return open_area
+
+    def _imperfect_maze_solver(self) -> None:
         """Find the shortest path from entry to exit using BFS - Breadth-First Search."""
         directions: list[tuple[int, int, int]] = [
-            (0, -1, 0b0001),    # north
-            (1, 0, 0b0010),     # east
-            (0, 1, 0b0100),     # south
-            (-1, 0, 0b1000),    # west
+            (0, -1, 0b0001),    # north x, y & wall bit for the north wall
+            (1, 0, 0b0010),     # east x, y & wall bit for the east wall
+            (0, 1, 0b0100),     # south x, y & wall bit
+            (-1, 0, 0b1000),    # west  x, y & wall bit
             ]
-        # Queue for BFS: stores (x, y, path)
+
+        # Queue for BFS: stores (x, y, path), something like doubly linked list
         queue: deque[tuple[int, int, list[tuple[int, int]]]] = deque()
         queue.append((self.entry[0], self.entry[1], [self.entry]))
         visited: set[tuple[int, int]] = set()
@@ -238,13 +262,16 @@ class MazeGenerator:
             x, y, path = queue.popleft()
 
             if (x, y) == self.exit: # Check for Exit cell is reached
-                self.shortest_path = path  # Store directly
-                return path
-            
+                self.shortest_path = path  # Store the shortest path
+                break
+
+            # Loops through every direction in every cell to find a way
             for direction_x, direction_y, wall_bit in directions:
+                # Move only if there is no wall, checked via bit operation &
                 if not self.maze[y][x] & wall_bit:
                     new_x = x + direction_x
                     new_y = y + direction_y
+                    # Outside the maze grid check
                     if not (0 <= x < self.width and 0 <= y < self.height):
                         continue # skip this cell
                     if ((new_x, new_y) in visited or
@@ -253,7 +280,6 @@ class MazeGenerator:
                     visited.add((new_x, new_y))
                     queue.append((new_x, new_y, path + [(new_x, new_y)]))
 
-        return [] # If no path found
 
 if __name__ == "__main__":
     parse_config_file(Path("../config.txt"), debug=True)
