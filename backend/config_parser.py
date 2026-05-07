@@ -18,11 +18,6 @@ class Config(NamedTuple):
     seed:           Any
 
 
-# Parsing - process of analyzing  a sequence of symbols, such as source code
-# or text, to extract meaningful information and convert it into a structured
-# format that a computer can understand and process.
-
-
 def parse_number(value: str,
                  key: str) -> int:
     """Parse a string and convert it to integer type."""
@@ -45,7 +40,8 @@ def parse_coordinates(value: str,
         x_coordinate, y_coordinate = value.split(",")
         return parse_number(x_coordinate, key), parse_number(y_coordinate, key)
     except ValueError as e:
-        raise ConfigError(f"{key} value must be two numbers in format [x,y].") from e
+        raise ConfigError(
+            f"{key} value must be two numbers in format [x,y].") from e
 
 
 def parse_bool(value: str,
@@ -77,7 +73,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
     exit:           tuple[int, int]
     output_file:    str
     perfect:        bool
-    seed:           int
+    seed:           Any
     required_keys:  set[str] = {
         "WIDTH",
         "HEIGHT",
@@ -86,17 +82,17 @@ def validate_config_file(data: dict[str, str]) -> Config:
         "OUTPUT_FILE",
         "PERFECT",
     }
-    # ---------------------------------------- missing keys
+    # ------------------------------------------------------------ missing keys
     missing_keys = required_keys - data.keys()
     if missing_keys:
         raise ConfigError(f"Missing keys: {', '.join(missing_keys)}")
-    # ---------------------------------------- width & height
+    # ---------------------------------------------------------- width & height
     width = parse_number(data["WIDTH"], "WIDTH")
     height = parse_number(data["HEIGHT"], "HEIGHT")
 
     if width <= MIN_SIZE or height <= MIN_SIZE:
         raise ConfigError("WIDTH or HEIGHT value can not be < 2.")
-    # ---------------------------------------- entry & exit
+    # ------------------------------------------------------------ entry & exit
     entry = parse_coordinates(data["ENTRY"], "ENTRY")
 
     entry_x, entry_y = entry
@@ -112,12 +108,11 @@ def validate_config_file(data: dict[str, str]) -> Config:
     if entry == exit:
         raise ConfigError("ENTRY and EXIT can not share the same coordinates.")
 
-    # add here the if statement that will throw an error if Entry or Exit are inside 42 block
-    # ---------------------------------------- correct the output file name
+    # -------------------------------------------- correct the output file name
     output_file = data["OUTPUT_FILE"].lower()
-    # ---------------------------------------- perfect maze
+    # ------------------------------------------------------------ perfect maze
     perfect = parse_bool(data["PERFECT"], "PERFECT")
-    # ---------------------------------------- usage of the same seed
+    # -------------------------------------------------- usage of the same seed
     if "SEED" in data:
         seed = data["SEED"]
     else:
@@ -155,8 +150,7 @@ def parse_config_file(file_path: Path,
                 key, value = line.split("=", maxsplit=1)
                 data[key.strip()] = value.strip()
         config_data = validate_config_file(data)
-        # if debug:
-        #     print(config_data)
+
         return config_data
 
     except FileNotFoundError:
@@ -170,7 +164,3 @@ def parse_config_file(file_path: Path,
 
     except PermissionError:
         raise ConfigError(f"Permissions to file {file_path} are denied.")
-
-
-if __name__ == "__main__":
-    parse_config_file(Path("../config.txt"), debug=True)

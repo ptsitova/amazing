@@ -12,21 +12,23 @@ def write_maze(maze_generator: MazeGenerator,
     # print(maze_generator.maze)
     try:
         with open(output_path, 'w') as file:
-            # ---------------------Write generated maze using hexadecimal digits.
+            # -------------------Write generated maze using hexadecimal digits.
             for row in maze_generator.maze:
                 line = ''.join(f"{cell:X}" for cell in row)
                 file.write(line + '\n')
             file.write('\n')
 
             # ---------------------Write entry coordinates (x,y)
-            file.write(f"{maze_generator.entry[0]},{maze_generator.entry[1]}\n")
+            file.write(f"{maze_generator.entry[0]}," +
+                       f"{maze_generator.entry[1]}\n")
 
             # ---------------------Write exit coordinates (x,y)
             file.write(f"{maze_generator.exit[0]},{maze_generator.exit[1]}\n")
 
             # # -------------------Write shortest path.
             # print(maze_generator.shortest_path)
-            if not maze_generator.shortest_path or len(maze_generator.shortest_path) < 2:
+            if (not maze_generator.shortest_path or
+                    len(maze_generator.shortest_path) < 2):
                 file.write("")
                 return
 

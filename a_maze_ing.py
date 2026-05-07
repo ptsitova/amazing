@@ -20,7 +20,7 @@ def main():
     except ConfigError as e:
         print(f"ERROR: {e}")
         sys.exit(1)
-   
+
     except MazeError as e:
         print(f"ERROR: {e}")
         sys.exit(1)

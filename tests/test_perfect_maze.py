@@ -1,7 +1,11 @@
 from pathlib import Path
 from collections import deque
 
-def read_maze_file(file_path: Path) -> tuple[list[list[int]], tuple[int, int], tuple[int, int], str]:
+
+def read_maze_file(file_path: Path) -> tuple[list[list[int]],
+                                             tuple[int, int],
+                                             tuple[int, int],
+                                             str]:
     """Read the maze from a file and return the grid, entry, exit, and path."""
     with open(file_path, 'r') as file:
         lines = [line.strip() for line in file.readlines() if line.strip()]
@@ -21,6 +25,7 @@ def read_maze_file(file_path: Path) -> tuple[list[list[int]], tuple[int, int], t
 
     return maze, entry, exit_, path
 
+
 def get_logo_cells(maze_width: int, maze_height: int) -> set[tuple[int, int]]:
     """Generate the set of cells that form the 42 logo."""
     MIN_WIDTH = 11
@@ -34,9 +39,9 @@ def get_logo_cells(maze_width: int, maze_height: int) -> set[tuple[int, int]]:
     center_y = (maze_height // 2) - 3
 
     logo_cells = [
-                                    (3, 0),             (6, 0), (7, 0),       
-                            (2, 1), (3, 1),     (5, 1),                 (8, 1),
-                    (1, 2),         (3, 2),                             (8, 2),
+            (3, 0),                                     (6, 0), (7, 0),
+            (2, 1),                 (3, 1),     (5, 1),                 (8, 1),
+            (1, 2),                 (3, 2),                             (8, 2),
             (0, 3),                                             (7, 3),
             (0, 4), (1, 4), (2, 4), (3, 4),             (6, 4),
                                     (3, 5),     (5, 5),
@@ -50,8 +55,12 @@ def get_logo_cells(maze_width: int, maze_height: int) -> set[tuple[int, int]]:
 
     return logo_position
 
-def is_maze_perfect(maze: list[list[int]], entry: tuple[int, int], exit_: tuple[int, int]) -> bool:
-    """Check if the maze is perfect (no cycles, exactly one path between any two non-logo cells)."""
+
+def is_maze_perfect(maze: list[list[int]],
+                    entry: tuple[int, int],
+                    exit_: tuple[int, int]) -> bool:
+    """Check if the maze is perfect
+    (no cycles, exactly one path between any two non-logo cells)."""
     height = len(maze)
     width = len(maze[0]) if height > 0 else 0
 
@@ -91,12 +100,13 @@ def is_maze_perfect(maze: list[list[int]], entry: tuple[int, int], exit_: tuple[
         if (x, y) not in logo_cells
     }
     if visited != all_non_logo_cells:
-        print(f"❌ Maze is not connected (some non-logo cells are unreachable).")
-        print(f"   Visited: {len(visited)}, Expected: {len(all_non_logo_cells)}")
+        print("❌ Maze is not connected (some cells are unreachable).")
+        print(f"   Visited: {len(visited)}, " +
+              f"Expected: {len(all_non_logo_cells)}")
         return False
 
-    # Check 2: No cycles (exactly one path between any two non-logo cells)
-    # In a perfect maze, the number of edges (open walls) = number of non-logo cells - 1
+    # Check 2: No cycles (exactly one path between any two cells)
+    # TRICK: in a perfect maze, the number of open walls = non-logo cells - 1
     # Count only East and South walls to avoid double-counting
     edge_count = 0
     for y in range(height):
@@ -116,11 +126,13 @@ def is_maze_perfect(maze: list[list[int]], entry: tuple[int, int], exit_: tuple[
     non_logo_cells_count = width * height - len(logo_cells)
     expected_edges = non_logo_cells_count - 1
     if edge_count != expected_edges:
-        print(f"❌ Maze has cycles or is disconnected (edges: {edge_count}, expected: {expected_edges}).")
+        print("❌ Maze has cycles or is disconnected " +
+              f"(edges: {edge_count}, expected: {expected_edges}).")
         return False
 
     print("✅ Maze is perfect (connected and acyclic, logo cells excluded).")
     return True
+
 
 def main():
     maze_file = Path("maze.txt")
@@ -137,6 +149,7 @@ def main():
         print("✅ Test passed: Maze is perfect.")
     else:
         print("❌ Test failed: Maze is not perfect.")
+
 
 if __name__ == "__main__":
     main()
