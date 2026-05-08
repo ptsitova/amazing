@@ -55,14 +55,26 @@ class MazeRenderer:
                     next_x, next_y = path_points[point_index + 1]
                     link_row = point_y * 2 + 1 + (next_y - point_y)
                     link_col = point_x * 2 + 1 + (next_x - point_x)
-                    canvas[link_row][link_col] = self.path_token
+                    if (
+                        0 <= link_row < len(canvas)
+                        and 0 <= link_col < len(canvas[0])
+                    ):
+                        canvas[link_row][link_col] = self.path_token
 
         # Entry/Exit
-        if entry_point:
+        if (
+            entry_point
+            and 0 <= entry_point[0] < grid_width
+            and 0 <= entry_point[1] < grid_height
+        ):
             canvas[
                 entry_point[1] * 2 + 1
             ][entry_point[0] * 2 + 1] = self.entry_token
-        if exit_point:
+        if (
+            exit_point
+            and 0 <= exit_point[0] < grid_width
+            and 0 <= exit_point[1] < grid_height
+        ):
             canvas[
                 exit_point[1] * 2 + 1
             ][exit_point[0] * 2 + 1] = self.exit_token
