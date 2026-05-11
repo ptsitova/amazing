@@ -194,10 +194,10 @@ class MazeGenerator:
     def _unperfect_the_maze(self) -> None:
         """Make all eligible dead-ends into straight corridors."""
         DEAD_END: dict[int, tuple[int, int]] = {
-            0b1110: (0, +1),  # No North wall → Open South
+            0b1110: (0, 1),  # No North wall → Open South
             0b1101: (-1, 0),  # No East wall → Open West
             0b1011: (0, -1),  # No South wall → Open North
-            0b0111: (+1, 0),  # No West wall → Open East
+            0b0111: (1, 0),  # No West wall → Open East
         }
         visited_dead_ends = set()
 
