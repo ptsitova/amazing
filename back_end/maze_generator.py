@@ -111,9 +111,9 @@ class MazeGenerator:
 
         if not self.perfect:
             self._unperfect_the_maze()
-            # -------------------------------Check for 3x3 or larger open areas
-            while self._has_large_open_areas():
-                self._unperfect_the_maze()  # Go again
+            # # -------------------------------Check for 3x3 or larger open areas
+            # while self._has_large_open_areas():
+            #     self._unperfect_the_maze()  # Go again
             self._imperfect_maze_solver()
 
     def _unvisited_neighbours(self,
@@ -223,30 +223,30 @@ class MazeGenerator:
                     self._remove_wall_between(x, y, new_x, new_y)
                     visited_dead_ends.add((x, y))
 
-    def _has_large_open_areas(self) -> bool:
-        """Check if the maze has any 3x3 (or larger) fully open areas."""
-        for y in range(self.height - 2):
-            for x in range(self.width - 2):
-                # Check if the current 3x3 block is fully open
-                open_area: bool = True
-                # For a given cell (x, y), the loop checks all 9 cells in maze
-                for direction_y in range(3):
-                    for direction_x in range(3):
-                        new_x = x + direction_x
-                        new_y = y + direction_y
+    # def _has_large_open_areas(self) -> bool:
+    #     """Check if the maze has any 3x3 (or larger) fully open areas."""
+    #     for y in range(self.height - 2):
+    #         for x in range(self.width - 2):
+    #             # Check if the current 3x3 block is fully open
+    #             open_area: bool = True
+    #             # For a given cell (x, y), the loop checks all 9 cells in maze
+    #             for direction_y in range(3):
+    #                 for direction_x in range(3):
+    #                     new_x = x + direction_x
+    #                     new_y = y + direction_y
 
-                        if (new_x, new_y) in self.logo:
-                            open_area = False
-                            break  # Skip logo cells
+    #                     if (new_x, new_y) in self.logo:
+    #                         open_area = False
+    #                         break  # Skip logo cells
 
-                        if self.maze[new_y][new_x] != 0b0000:
-                            open_area = False
-                            break  # Check if the cell has any walls
-                    if not open_area:
-                        break
-                if open_area:
-                    return open_area
-        return open_area
+    #                     if self.maze[new_y][new_x] != 0b0000:
+    #                         open_area = False
+    #                         break  # Check if the cell has any walls
+    #                 if not open_area:
+    #                     break
+    #             if open_area:
+    #                 return open_area
+    #     return open_area
 
     def _imperfect_maze_solver(self) -> None:
         """Find shortest path using BFS - Breadth-First Search."""
