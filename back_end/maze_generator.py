@@ -88,7 +88,6 @@ class MazeGenerator:
     def _generate(self) -> None:
         """Generate the maze using Depth-first search (DFS) algorithm
         also known as Recursive Backtracker."""
-        # print(f"Initialized maze: {self.maze}")
         x, y = self.entry
         building_path = [(x, y)]
         visited = {(x, y)}
