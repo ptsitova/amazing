@@ -18,24 +18,6 @@ readme = "README.md"
 requires-python = ">=3.8"
 dependencies = ["mypy>=1.21.0"]
 
+# Explicitly specify which directories to include in the package
 [tool.setuptools.packages.find]
-where = ["."]
-
-
-
-setup.py:
-
-from setuptools import setup, find_packages
-
-setup(
-    name="mazegen",
-    version="1.0.0",
-    packages=find_packages(),
-    description="Reusable maze generator module",
-    author="ptsitova",
-    author="nkot",
-    python_requires='>=3.8',
-    install_requires=[
-        'numpy>=1.21.0',
-    ],
-)
+where = ["back_end"]

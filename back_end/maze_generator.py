@@ -1,5 +1,5 @@
 import random
-from backend.config_parser import parse_config_file, Config
+from back_end.config_parser import parse_config_file, Config
 from pathlib import Path
 from collections import deque
 
@@ -9,6 +9,15 @@ class MazeError(Exception):
 
 
 class MazeGenerator:
+    """
+        A class to generate mazes using the Recursive Backtracker algorithm.
+
+        Attributes:
+            maze: The generated maze as a 2D grid of hexadecimal values.
+            shortest_path: The shortest path from entry to exit,
+                           represented as a list of coordinates.
+    """
+
     def __init__(self,
                  config_file: Path) -> None:
         config_data:        Config = parse_config_file(config_file)
@@ -76,7 +85,7 @@ class MazeGenerator:
         return [
             [0b1111 for _ in range(self.width)] for _ in range(self.height)]
 
-    def _generate(self):
+    def _generate(self) -> None:
         """Generate the maze using Depth-first search (DFS) algorithm
         also known as Recursive Backtracker."""
         # print(f"Initialized maze: {self.maze}")

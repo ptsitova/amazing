@@ -1,8 +1,8 @@
 from front_end.hex_converter import load_from_hex, path_string_to_points
 from front_end.renderer import MazeRenderer
 from front_end.state import MazeState
-from backend.maze_generator import MazeGenerator
-from backend.save_to_file import write_maze
+from back_end.maze_generator import MazeGenerator
+from back_end.save_to_file import write_maze
 from pathlib import Path
 
 WALL_COLORS = [

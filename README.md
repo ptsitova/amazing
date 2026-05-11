@@ -37,6 +37,15 @@ PERFECT=True			# Whether the maze should be perfect or not.
 ### Install and run
 > Before installing anything, it'd be best to make and activate a virtual environment.
 
+You can install virtual environment with the name .venv manually:
+```bash
+python3 -m venv .venv
+```
+Or you can run:
+```bash
+make venv
+```
+
 To install dependencies and run the program, execute these commands:
 ```bash
 make install
@@ -54,13 +63,34 @@ Menu Options:
 	Exit:		Close the program.
 
 ### Building the package
-Use make build to create a mazegen package that can be installed via pip.
+Use `make build` to create a mazegen package that can be installed via pip.
 
 Ensure the build module is installed with:
 ```bash
 pip install build
 ```
-The standalone maze does not use any configuration: simply supply the arguments when initializing it.
+But if you ran `make install` build module should be already up to date on your system.
+
+The standalone maze does not use any configuration: simply supply the arguments (such as HEIGHT, WIDTH, etc) when initializing it.
+
+The maze generation logic is encapsulated in a ``MazeGenerator`` class. This class is a part of a standalone Python module ``maze_generator.py`` that can be imported and reused in other projects.
+
+To instantiate the Generator:
+```python
+from maze_generator import MazeGenerator
+
+# Create a maze generator with custom parameters
+generator = MazeGenerator(
+    width=20,
+    height=20,
+    entry=(0, 0),
+    exit=(19, 19),
+    seed=42,
+    perfect=True
+)
+```
+
+You can access generated maze via ```maze_generator.maze```, and the shortest path between the entry and exit coordinates (solution of the maze) via ```maze_generator.shortest_path```.
 
 ## Resources
 Like most projects, we relied on resources such as GeeksforGeeks, W3Schools, and AI assistance (Mistral by *ptsitova* and Copilot by *nkot*). We also learned a great deal from discussions with our peers and by evaluating the A-Maze-ing project multiple times. Special thanks to *vvissche*, *sde-koni*, *mswietli*, *ekramer*, and others.
