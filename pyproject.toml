@@ -19,5 +19,5 @@ requires-python = ">=3.8"
 dependencies = ["mypy>=1.21.0"]
 
 # Explicitly specify which directories to include in the package
-[tool.setuptools.packages.find]
-where = ["back_end"]
+[tool.setuptools]
+package-dir = {"" = "back_end"}

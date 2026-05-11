@@ -20,13 +20,14 @@ debug:
 
 build:
 	$(PYTHON) -m build
-	cp ./back_end/dist/mazegen-1.0.0-py3-none-any.whl .
+	cp ./dist/mazegen-1.0.0-py3-none-any.whl .
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	rm -rf .mypy_cache
 	rm -rf $(VENV)
 	rm -rf dist
+	rm -rf back_end/mazegen.egg-info
 
 lint:
 	$(PYTHON) -m flake8 back_end front_end
