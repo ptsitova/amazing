@@ -28,7 +28,7 @@ class MazeGenerator:
         self.output_file:   str = config_data.output_file
         self.perfect:       bool = config_data.perfect
         self.seed:          int = config_data.seed
-        random.seed(self.seed)  # adds custom seed to Python’s random method
+        random.seed(self.seed)  # ---adds custom seed to Python’s random method
         self.logo:          set[tuple[int, int]] = self._generate_logo()
         self.maze:          list[list[int]] = self._initialize_maze()
         self.shortest_path: list[tuple[int, int]] = list()
@@ -79,9 +79,9 @@ class MazeGenerator:
 
     def _initialize_maze(self) -> list[list[int]]:
         """Initialize the maze grid with default wall configurations."""
-        # Create a grid (list of lists) where each cell
-        # has all four walls closed(represented by binary 0b1111).
-        # Returns a list of rows, where each row is a list of cells.
+        # ------------------------Create a grid (list of lists) where each cell
+        # -------------has all four walls closed(represented by binary 0b1111).
+        # -----------Returns a list of rows, where each row is a list of cells.
         return [
             [0b1111 for _ in range(self.width)] for _ in range(self.height)]
 
@@ -93,7 +93,7 @@ class MazeGenerator:
         visited = {(x, y)}
 
         while building_path:
-            x, y = building_path[-1]  # check the top of the stack
+            x, y = building_path[-1]  # -------------check the top of the stack
             unvisited = self._unvisited_neighbours(x, y, visited)
 
             if unvisited:
@@ -102,18 +102,15 @@ class MazeGenerator:
                 visited.add((new_x, new_y))
                 building_path.append((new_x, new_y))
 
-                # Save the shortest path if exit is reached
+                # --------------------Save the shortest path if exit is reached
                 if (new_x, new_y) == self.exit:
                     self.shortest_path = building_path.copy()
 
             else:
-                building_path.pop()  # no unvisited neighbours >>> walk back
+                building_path.pop()  # ---no unvisited neighbours >>> walk back
 
         if not self.perfect:
             self._unperfect_the_maze()
-            # # -------------------------------Check for 3x3 or larger open areas
-            # while self._has_large_open_areas():
-            #     self._unperfect_the_maze()  # Go again
             self._imperfect_maze_solver()
 
     def _unvisited_neighbours(self,
@@ -124,12 +121,12 @@ class MazeGenerator:
         with closed walls between them and (x, y)."""
         neighbours: list[tuple[int, int]] = []
         directions: list[tuple[int, int, int]] = [
-            (0, -1, 0b0001),    # north
-            (1, 0, 0b0010),     # east
-            (0, 1, 0b0100),     # south
-            (-1, 0, 0b1000),    # west
+            (0, -1, 0b0001),    # ----------------------------------------north
+            (1, 0, 0b0010),     # -----------------------------------------east
+            (0, 1, 0b0100),     # ----------------------------------------south
+            (-1, 0, 0b1000),    # -----------------------------------------west
             ]
-        random.shuffle(directions)  # shuffles, no new list being created
+        random.shuffle(directions)  # ------shuffles, no new list being created
 
         for direction_x, direction_y, wall_bit in directions:
             new_x = x + direction_x
@@ -138,7 +135,7 @@ class MazeGenerator:
                 new_y < 0 or new_y >= self.height or
                 (new_x, new_y) in visited or
                     (new_x, new_y) in self.logo):
-                continue  # skip this cell
+                continue  # -------------------------------------skip this cell
             if self.maze[y][x] & wall_bit:
                 neighbours.append((new_x, new_y))
         return neighbours
@@ -150,19 +147,19 @@ class MazeGenerator:
                              new_y: int) -> None:
         """Removes a wall between two adjacent cells of the maze."""
 
-        if new_y == y - 1:        # new cell is north of current cell
+        if new_y == y - 1:        # ----------new cell is north of current cell
             self._open_wall(x, y, "North")
             self._open_wall(new_x, new_y, "South")
 
-        elif new_x == x + 1:      # new cell is east of current cell
+        elif new_x == x + 1:      # -----------new cell is east of current cell
             self._open_wall(x, y, "East")
             self._open_wall(new_x, new_y, "West")
 
-        elif new_y == y + 1:      # new cell is south of current cell
+        elif new_y == y + 1:      # ----------new cell is south of current cell
             self._open_wall(x, y, "South")
             self._open_wall(new_x, new_y, "North")
 
-        elif new_x == x - 1:      # new cell is west of current cell
+        elif new_x == x - 1:      # -----------new cell is west of current cell
             self._open_wall(x, y, "West")
             self._open_wall(new_x, new_y, "East")
 
@@ -194,10 +191,10 @@ class MazeGenerator:
     def _unperfect_the_maze(self) -> None:
         """Make all eligible dead-ends into straight corridors."""
         DEAD_END: dict[int, tuple[int, int]] = {
-            0b1110: (0, 1),  # No North wall → Open South
-            0b1101: (-1, 0),  # No East wall → Open West
-            0b1011: (0, -1),  # No South wall → Open North
-            0b0111: (1, 0),  # No West wall → Open East
+            0b1110: (0, 1),  # ----------------------No North wall → Open South
+            0b1101: (-1, 0),  # -----------------------No East wall → Open West
+            0b1011: (0, -1),  # ---------------------No South wall → Open North
+            0b0111: (1, 0),  # ------------------------No West wall → Open East
         }
         visited_dead_ends = set()
 
@@ -212,49 +209,24 @@ class MazeGenerator:
                 if cell not in DEAD_END or (x, y) in self.logo:
                     continue
 
-                # Get the direction in which the wall should be removed
+                # --------Get the direction in which the wall should be removed
                 dead_end_x, dead_end_y = DEAD_END[cell]
                 new_x = x + dead_end_x
                 new_y = y + dead_end_y
 
-                # Validate the target cell (borders, logo)
+                # ---------------------Validate the target cell (borders, logo)
                 if (0 <= new_x < self.width and 0 <= new_y < self.height and
                         (new_x, new_y) not in self.logo):
                     self._remove_wall_between(x, y, new_x, new_y)
                     visited_dead_ends.add((x, y))
 
-    # def _has_large_open_areas(self) -> bool:
-    #     """Check if the maze has any 3x3 (or larger) fully open areas."""
-    #     for y in range(self.height - 2):
-    #         for x in range(self.width - 2):
-    #             # Check if the current 3x3 block is fully open
-    #             open_area: bool = True
-    #             # For a given cell (x, y), the loop checks all 9 cells in maze
-    #             for direction_y in range(3):
-    #                 for direction_x in range(3):
-    #                     new_x = x + direction_x
-    #                     new_y = y + direction_y
-
-    #                     if (new_x, new_y) in self.logo:
-    #                         open_area = False
-    #                         break  # Skip logo cells
-
-    #                     if self.maze[new_y][new_x] != 0b0000:
-    #                         open_area = False
-    #                         break  # Check if the cell has any walls
-    #                 if not open_area:
-    #                     break
-    #             if open_area:
-    #                 return open_area
-    #     return open_area
-
     def _imperfect_maze_solver(self) -> None:
         """Find shortest path using BFS - Breadth-First Search."""
         directions: list[tuple[int, int, int]] = [
-            (0, -1, 0b0001),    # north x, y & wall bit for the north wall
-            (1, 0, 0b0010),     # east x, y & wall bit for the east wall
-            (0, 1, 0b0100),     # south x, y & wall bit
-            (-1, 0, 0b1000),    # west  x, y & wall bit
+            (0, -1, 0b0001),    # -----north x, y & wall bit for the north wall
+            (1, 0, 0b0010),     # -------east x, y & wall bit for the east wall
+            (0, 1, 0b0100),     # ------------------------south x, y & wall bit
+            (-1, 0, 0b1000),    # ------------------------west  x, y & wall bit
             ]
 
         # Queue for BFS: stores (x, y, path), something like doubly linked list
@@ -266,22 +238,22 @@ class MazeGenerator:
         while queue:
             x, y, path = queue.popleft()
 
-            if (x, y) == self.exit:  # Check for Exit cell is reached
-                self.shortest_path = path  # Store the shortest path
+            if (x, y) == self.exit:  # ----------Check for Exit cell is reached
+                self.shortest_path = path  # -----------Store the shortest path
                 break
 
-            # Loops through every direction in every cell to find a way
+            # --------Loops through every direction in every cell to find a way
             for direction_x, direction_y, wall_bit in directions:
-                # Move only if there is no wall, checked via bit operation &
+                # ---Move only if there is no wall, checked via bit operation &
                 if not self.maze[y][x] & wall_bit:
                     new_x = x + direction_x
                     new_y = y + direction_y
-                    # Outside the maze grid check
+                    # ------------------------------Outside the maze grid check
                     if not (0 <= x < self.width and 0 <= y < self.height):
-                        continue  # skip this cell
+                        continue  # -----------------------------skip this cell
                     if ((new_x, new_y) in visited or
                             (new_x, new_y) in self.logo):
-                        continue  # skip this cell
+                        continue  # -----------------------------skip this cell
                     visited.add((new_x, new_y))
                     queue.append((new_x, new_y, path + [(new_x, new_y)]))
 

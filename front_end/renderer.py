@@ -1,4 +1,4 @@
-# ANSIANSI escape codes for terminal commands
+# ANSI escape codes for terminal commands
 # \033[41m   Sets the background color to RED
 # \033 esc octal code, [ separetor for command
 
