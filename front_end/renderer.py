@@ -1,3 +1,7 @@
+# ANSIANSI escape codes for terminal commands
+# \033[41m   Sets the background color to RED
+# \033 esc octal code, [ separetor for command
+
 class MazeRenderer:
     def __init__(
         self,
@@ -28,7 +32,7 @@ class MazeRenderer:
             for _ in range(grid_height * 2 + 1)
         ]
 
-        # Drawing walls
+        # for each row in maze
         for row_index in range(grid_height):
             for col_index in range(grid_width):
                 cell_value = self.grid[row_index][col_index]

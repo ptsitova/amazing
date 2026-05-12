@@ -98,8 +98,8 @@ Read maze file again and update state
 def reload_maze_data(maze_state: MazeState) -> None:
 
     maze_generator = MazeGenerator(Path("config.txt"))
-    write_maze(maze_generator, maze_generator.output_file)
-# here we ipmlement algo part
+    write_maze(maze_generator, Path(maze_generator.output_file))
+# here we implement algo part
     maze_grid, maze_entry, maze_exit, maze_path = load_maze_from_file()
     maze_state.maze_grid = maze_grid
     maze_state.maze_entry = maze_entry
