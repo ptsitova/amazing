@@ -67,7 +67,7 @@ def create_initial_state() -> MazeState:
 
 def display_maze(maze_state: MazeState) -> None:
 
-    # Clear screen
+    # Clear screen (also J3 clean all)
     print("\033[2J\033[H", end="")
 
     # Choose  show path on not
