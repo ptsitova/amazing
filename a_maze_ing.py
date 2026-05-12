@@ -13,7 +13,7 @@ def main():
 
     config_file_path = Path(sys.argv[1])
 
-    # Parse config file and generate the maze
+    # ---------------------------------------------------------------GENERATION
     try:
         maze_generator = MazeGenerator(config_file_path)
 
@@ -25,19 +25,13 @@ def main():
         print(f"ERROR: {e}")
         sys.exit(1)
 
-    # Save the maze to a file
+    # -------------------------------------------------------------SAVE TO FILE
     try:
         write_maze(maze_generator, maze_generator.output_file)
         print(f"Maze saved to {maze_generator.output_file}")
     except SaveToFileError as e:
         print(f"ERROR: {e}")
-
-    """""""""""""""
-    MY PART
-    1) Run the maze app
-    2) ONLY if data for Maze is corect we go to the next step
-
-    """""""""""""""
+    # ------------------------------------------------------------VISUALIZATION
     try:
         maze_state = create_initial_state()
     except FileNotFoundError as error:
@@ -50,7 +44,7 @@ def main():
         print(f"Unexpected error: {error}")
         return
 
-    # We got our data for a Maze and run interactive menu
+    # --------------------------------------------------------------MENU RENDER
     try:
         run_menu(maze_state)
     except KeyboardInterrupt:
