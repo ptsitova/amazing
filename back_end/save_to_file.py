@@ -1,5 +1,5 @@
 from pathlib import Path
-from backend.maze_generator import MazeGenerator
+from back_end.maze_generator import MazeGenerator
 
 
 class SaveToFileError(Exception):

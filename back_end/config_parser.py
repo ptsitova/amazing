@@ -1,7 +1,7 @@
 import sys
 import random
 from pathlib import Path
-from typing import NamedTuple, Literal, Any
+from typing import NamedTuple, Any
 
 
 class ConfigError(Exception):
@@ -66,7 +66,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
     Raises:
         ConfigError: If the configuration file is invalid.
     """
-    MIN_SIZE:       Literal[1] = 1
+    MIN_SIZE:       int = 1
     width:          int
     height:         int
     entry:          tuple[int, int]
@@ -121,8 +121,7 @@ def validate_config_file(data: dict[str, str]) -> Config:
     return Config(width, height, entry, exit, output_file, perfect, seed)
 
 
-def parse_config_file(file_path: Path,
-                      debug: bool = False) -> Config:
+def parse_config_file(file_path: Path) -> Config:
     """Parse a maze configuration file (config.txt).
 
     Args:
@@ -148,6 +147,9 @@ def parse_config_file(file_path: Path,
                     raise ConfigError(f"Check the line {i}.")
 
                 key, value = line.split("=", maxsplit=1)
+                if key in data.keys():
+                    raise ConfigError("Duplicate keys are not allowed " +
+                                      "in the configuration file.")
                 data[key.strip()] = value.strip()
         config_data = validate_config_file(data)
 
