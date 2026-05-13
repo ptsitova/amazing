@@ -33,7 +33,7 @@ def main():
         print(f"ERROR: {e}")
     # ------------------------------------------------------------VISUALIZATION
     try:
-        maze_state = create_initial_state()
+        maze_state = create_initial_state(maze_generator.output_file)
     except FileNotFoundError as error:
         print(f"Maze file error: {error}")
         return

@@ -9,7 +9,6 @@ class SaveToFileError(Exception):
 def write_maze(maze_generator: MazeGenerator,
                output_path: Path) -> None:
     """Write the maze to maze.txt file using required format."""
-    # print(maze_generator.maze)
     try:
         with open(output_path, 'w') as file:
             # --------------------Write generated maze using hexadecimal digits
