@@ -37,6 +37,9 @@ def main():
     except FileNotFoundError as error:
         print(f"Maze file error: {error}")
         return
+    except PermissionError as error:
+        print(f"Maze file permission error: {error}")
+        return
     except ValueError as error:
         print(f"Maze data error: {error}")
         return

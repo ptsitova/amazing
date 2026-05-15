@@ -1,9 +1,32 @@
-def advance_point(
+def one_step_in_path(
         point: tuple[int, int], step: tuple[int, int]) -> tuple[int, int]:
-    """Move one point by step (x, y)."""
+    """one step and return result"""
     point_x, point_y = point
     step_x, step_y = step
     return point_x + step_x, point_y + step_y
+
+
+# -------------------------------------------- parse str to coords
+def path_string_to_points(
+    entry: tuple[int, int],
+    path_string: str,
+) -> list[tuple[int, int]]:
+
+    points: list[tuple[int, int]] = []
+    direction_map = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}
+    if entry:
+        current_x, current_y = entry
+    points.append((current_x, current_y))
+# ------------------------------------------check in dict letter for direction
+# ---------use () for current_x, current_y to send tulp to parameters next fnc
+    for step_char in path_string.upper():
+        if step_char in direction_map:
+            current_x, current_y = one_step_in_path(
+                (current_x, current_y),
+                direction_map[step_char],
+            )
+            points.append((current_x, current_y))
+    return points
 
 
 def load_from_hex(filename: str) -> (
@@ -30,8 +53,8 @@ def load_from_hex(filename: str) -> (
         parts = coord_text.split(",", 1)
 
         if len(parts) != 2:
-            raise ValueError("Invalid coordinate format: expected 'x, y'")
-
+            raise ValueError(f"Invalid coordinate format:"
+                             f"expected 'x, y', got: '{coord_text}'")
         try:
             x_coord = int(parts[0].strip())
             y_coord = int(parts[1].strip())
@@ -40,7 +63,7 @@ def load_from_hex(filename: str) -> (
 
         return x_coord, y_coord
 
-    entry = parse_coord(entry_line_str)
+    entry_node = parse_coord(entry_line_str)
     exit_node = parse_coord(exit_line_str)
 
     grid = []
@@ -56,7 +79,7 @@ def load_from_hex(filename: str) -> (
                 raise ValueError("Invalid hex digit in grid: " + hex_char)
 
             row.append(cell_value)
-
+# ----------------------------------------------Safe len of first row in grid
         if expected_row_length is None:
             expected_row_length = len(row)
         elif len(row) != expected_row_length:
@@ -69,27 +92,4 @@ def load_from_hex(filename: str) -> (
     if len(grid) == 0:
         raise ValueError("Invalid grid: empty maze")
 
-    return grid, entry, exit_node, path_string
-
-
-def path_string_to_points(
-    entry: tuple[int, int],
-    path_string: str,
-) -> list[tuple[int, int]]:
-    """Convert path string ESSW into a list of (x, y) points."""
-    points: list[tuple[int, int]] = []
-    direction_map = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}
-    if entry:
-        current_x, current_y = entry
-    else:
-        current_x, current_y = 0, 0
-    points.append((current_x, current_y))
-
-    for step_char in (path_string or "").upper():
-        if step_char in direction_map:
-            current_x, current_y = advance_point(
-                (current_x, current_y),
-                direction_map[step_char],
-            )
-            points.append((current_x, current_y))
-    return points
+    return grid, entry_node, exit_node, path_string

@@ -258,5 +258,5 @@ class MazeGenerator:
                     queue.append((new_x, new_y, path + [(new_x, new_y)]))
 
 
-if __name__ == "__main__":
-    parse_config_file(Path("../config.txt"), debug=True)
+# if __name__ == "__main__":
+#     parse_config_file(Path("../config.txt"), debug=True)

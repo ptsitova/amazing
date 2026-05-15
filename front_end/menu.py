@@ -29,10 +29,13 @@ def load_maze_from_file(maze_file: str) -> (
     ]
 ):
     """Read maze grid, entry, exit, and path from file"""
-    grid, entry, exit_node, path_str = load_from_hex(maze_file)
+    grid, entry_node, exit_node, path_str = load_from_hex(maze_file)
     # Convert path string to list of coordinates
-    path_points = path_string_to_points(entry, path_str) if path_str else []
-    return grid, entry, exit_node, path_points
+    if path_str:
+        path_points = path_string_to_points(entry_node, path_str)
+    else:
+        path_points = []
+    return grid, entry_node, exit_node, path_points
 
 
 """""""""""""""""""""""""""""""""""""""
@@ -43,7 +46,7 @@ function that return dataclass for initial maze
 
 
 def create_initial_state(name_f: str) -> MazeState:
-    """Create app state with maze data and default settings"""
+    """Create MazeSatate obj with maze data and default settings"""
     maze_grid, maze_entry, maze_exit, maze_path = load_maze_from_file(name_f)
 
     return MazeState(
@@ -68,7 +71,7 @@ def display_maze(maze_state: MazeState) -> None:
     # Clear screen (also J3 clean all)
     print("\033[2J\033[H", end="")
 
-    # Choose  show path on not
+    # if True we show the path
     if maze_state.show_path:
         path_to_show = maze_state.maze_path
     else:
