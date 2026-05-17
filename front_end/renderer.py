@@ -26,23 +26,28 @@ class MazeRenderer:
         exit_point: tuple[int, int],
         path_points: list[tuple[int, int]],
     ) -> None:
-        """Get the size of maze"""
+        # Get the size of maze:
+        # grid_height(vert) = size list of lists
+        # grid_width(horz) = size list of strs
         grid_height, grid_width = len(self.grid), len(self.grid[0])
-
-        canvas = [
-            ["  " for _ in range(grid_width * 3 + 1)]
-            for _ in range(grid_height * 3 + 1)
-        ]
-
+        canvas = []
+        for _ in range(grid_height * 3 + 1):
+            row = []
+            for _ in range(grid_width * 3 + 1):
+                row.append("  ")
+            canvas.append(row)
         # Iterate through every cell in the grid to draw walls
         for row_index in range(grid_height):
             for col_index in range(grid_width):
                 cell_value = self.grid[row_index][col_index]
 
                 # If cell_value is 15, it is a special area or normal wall
-                is_special = cell_value == 15
-                token = self.special_token if is_special else self.wall_token
-
+                # is_special = cell_value == 15
+                # token = self.special_token if is_special else self.wall_token
+                if cell_value == 15:
+                    token = self.special_token
+                else:
+                    token = self.wall_token
                 self._draw_cell_walls(
                     canvas,
                     row_index,

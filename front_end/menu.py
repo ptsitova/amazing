@@ -80,7 +80,7 @@ def display_maze(maze_state: MazeState) -> None:
     # Get current wall color
     current_color = WALL_COLORS[maze_state.color_index][1]
 
-    # Draw maze
+    # pase tuple of grid and color
     renderer = MazeRenderer(maze_state.maze_grid, wall_color=current_color)
     renderer.render(
         maze_state.maze_entry,
