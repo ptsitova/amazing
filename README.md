@@ -103,6 +103,7 @@ While working on the backend, *ptsitova* dove deep into Wikipedia, exploring gra
 *nkot* focused on the visual aspects of the project, deepening her understanding of dataclasses and how to use them to store data effectively.
 - [dataclasses](https://www.geeksforgeeks.org/python/data-classes-in-python-an-introduction/)
 - [ANSI Escape Codes](https://jakob-bagterp.github.io/colorist-for-python/ansi-escape-codes/introduction/)
+- [Enumerate() function](https://www.geeksforgeeks.org/python/enumerate-in-python/)
 
 ## Additional Info
 

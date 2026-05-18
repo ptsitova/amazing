@@ -36,30 +36,27 @@ class MazeRenderer:
             for _ in range(grid_width * 3 + 1):
                 row.append("  ")
             canvas.append(row)
+
         # Iterate through every cell in the grid to draw walls
+        # self.grid[vert_pos][horz_pos]
         for row_index in range(grid_height):
             for col_index in range(grid_width):
                 cell_value = self.grid[row_index][col_index]
 
-                # If cell_value is 15, it is a special area or normal wall
-                # is_special = cell_value == 15
-                # token = self.special_token if is_special else self.wall_token
                 if cell_value == 15:
-                    token = self.special_token
+                    draw_token = self.special_token
                 else:
-                    token = self.wall_token
-                self._draw_cell_walls(
-                    canvas,
-                    row_index,
-                    col_index,
-                    cell_value,
-                    token,
-                )
+                    draw_token = self.wall_token
+                    # we have color here and pass cell_value for bit mask
+                self._draw_cell_walls(canvas, row_index, col_index,
+                                      cell_value, draw_token)
 
-        # Draw the solution path using 2x2 blocks
+        # Instead of writing self.path_token (lines 60, 71, 75)
         pt = self.path_token
         for point_index, (point_x, point_y) in enumerate(path_points):
-            if 0 <= point_x < grid_width and 0 <= point_y < grid_height:
+            x_in_bounds = 0 <= point_x < grid_width
+            y_in_bounds = 0 <= point_y < grid_height
+            if x_in_bounds and y_in_bounds:
                 # Calculate the top-left corner of the 2x2 path area
                 path_row_start = point_y * 3 + 1
                 path_col_start = point_x * 3 + 1
@@ -96,43 +93,62 @@ class MazeRenderer:
             exit_x, exit_y = exit_point
             exit_row_start = exit_y * 3 + 1
             exit_col_start = exit_x * 3 + 1
-            self._fill(
-                canvas, exit_row_start, exit_col_start, 2, 2, self.exit_token
-            )
+            self._fill(canvas, exit_row_start,
+                       exit_col_start, 2, 2, self.exit_token)
 
         # Print each row of the canvas to the terminal
         for row in canvas:
             print("".join(row))
 
-    def _fill(self, canvas, start_row, start_col, row_count, col_count, token):
-        """Fill a specific rectangle on the canvas with a chosen token"""
-        for row_offset in range(row_count):
-            for col_offset in range(col_count):
-                current_row = start_row + row_offset
-                current_col = start_col + col_offset
-                # Verify that coordinates are inside the canvas
-                in_row = 0 <= current_row < len(canvas)
-                in_col = 0 <= current_col < len(canvas[0])
-                if in_row and in_col:
-                    # do not paint over special tokens
-                    if canvas[current_row][current_col] != self.special_token:
-                        canvas[current_row][current_col] = token
+    def _fill(self, canvas, start_row, start_col, height, width,
+              draw_token):
+        # here we have a double loop iterates over all coordinates
+        # inside a rectngl cells/walls found their positions on the canvas
+        # and paints them
+        for row_index in range(height):
+            for col_index in range(width):
+                current_row = start_row + row_index
+                current_col = start_col + col_index
+                rows, cols = len(canvas), len(canvas[0])
+                # skip coordinates outside the canvas
+                if not (0 <= current_row < rows and 0 <= current_col < cols):
+                    continue
+                # do not paint over special tokens
+                if canvas[current_row][current_col] != self.special_token:
+                    canvas[current_row][current_col] = draw_token
 
+    # canvas, cell position (row_index, col_index), wall bitmask (cell_value)
+    #  and what to draw with (draw_token)
     def _draw_cell_walls(self, canvas, row_index,
-                         col_index, cell_value, token) -> None:
-        """Draw the boundaries of a cell based on its bitwise value."""
-        row_start = row_index * 3
-        col_start = col_index * 3
+                         col_index, cell_value, draw_token) -> None:
+        """first step:
+        row_start = 0 * 3 = 0
+        col_start = 0 * 3 = 0
+        """
+        cell_size = 3
+        wall_len = cell_size + 1
+        # size of one cell is 3, so I multiply the index by cell 3 to get the
+        # coordinate of its origin on the canvas
+        row_start = row_index * cell_size
+        col_start = col_index * cell_size
+        top_row = row_start  # -----------------top boundary of the cell
+        bottom_row = row_start + cell_size  # --bottom boundary
+        left_col = col_start  # ----------------left boundary of the cell
+        right_col = col_start + cell_size  # ---right boundary
 
-        # North wall
+        # row 0: [■][■][■][■]      ■ = wall_token
+        # row 1: [■][ ][ ][■]     [ ] = empty
+        # row 2: [■][ ][ ][■]
+        # row 3: [■][■][■][■]
+        #  # North wall
         if cell_value & 1:
-            self._fill(canvas, row_start, col_start, 1, 4, token)
+            self._fill(canvas, top_row, left_col, 1, wall_len, draw_token)
         # South wall
         if cell_value & 4:
-            self._fill(canvas, row_start + 3, col_start, 1, 4, token)
+            self._fill(canvas, bottom_row, left_col, 1, wall_len, draw_token)
         # West wall
         if cell_value & 8:
-            self._fill(canvas, row_start, col_start, 4, 1, token)
+            self._fill(canvas, top_row, left_col, wall_len, 1, draw_token)
         # East wall
         if cell_value & 2:
-            self._fill(canvas, row_start, col_start + 3, 4, 1, token)
+            self._fill(canvas, top_row, right_col, wall_len, 1, draw_token)
