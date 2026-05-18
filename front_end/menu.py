@@ -33,8 +33,6 @@ def load_maze_from_file(maze_file: str) -> (
     # Convert path string to list of coordinates
     if path_str:
         path_points = path_string_to_points(entry_node, path_str)
-    else:
-        path_points = []
     return grid, entry_node, exit_node, path_points
 
 
@@ -68,7 +66,7 @@ def create_initial_state(name_f: str) -> MazeState:
 
 def display_maze(maze_state: MazeState) -> None:
 
-    # Clear screen (also J3 clean all)
+    # Clear screen (also J3 clean all)\n
     print("\033[2J\033[H", end="")
 
     # if True we show the path
@@ -122,7 +120,6 @@ Here we run menu for user and use dict with valid data
 
 
 def run_menu(maze_state: MazeState) -> None:
-    """Main loop show maze and handle user choices"""
     # Show maze at start
     display_maze(maze_state)
     print()

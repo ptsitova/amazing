@@ -1,7 +1,6 @@
 # ANSI escape codes for terminal commands
 # \033[41m sets the background color to RED
 # \033 is the escape code, [ is the separator for the command
-
 class MazeRenderer:
     def __init__(
         self,
@@ -12,13 +11,86 @@ class MazeRenderer:
         entry_token: str = "\033[41m\033[102m  \033[0m",
         exit_token: str = "\033[41m\033[41m  \033[0m",
     ) -> None:
-        """Initialize the renderer with the maze grid and visual tokens."""
         self.grid = grid
-        self.wall_token = wall_color
-        self.special_token = token_42
+        self.wall_color = wall_color
+        self.token_42 = token_42
         self.path_token = path_token
         self.entry_token = entry_token
         self.exit_token = exit_token
+        self.width_grid = len(grid)
+        self.height_grid = len(grid[0])
+
+    # -------------------------------------------------------------------------
+
+    def _make_canvas(self, canvas_height, canvas_width):
+        """Creates an empty canvas
+        each str is pxl """
+        canvas = []
+        for _ in range(canvas_height):
+            row = []
+            for _ in range(canvas_width):
+                row.append("  ")
+            canvas.append(row)
+        return canvas
+
+    def _read_data_walls(self, canvas):
+        """Draws walls for every cell in the grid using bitmasks"""
+        for cell_x in range(self.width_grid):
+            for cell_y in range(self.height_grid):
+                wall_mask = self.grid[cell_x][cell_y]
+                if wall_mask == 15:
+                    wall_color = self.token_42
+                else:
+                    wall_color = self.wall_color
+                    # coords of cell and value (mask)
+                self._draw_cell_walls(canvas, cell_x,
+                                      cell_y, wall_mask, wall_color)
+
+    def _draw_path(self, canvas, path_points):
+        """Draws path points and bridge segments between consecutive points."""
+        for point_index, (cell_col, cell_row) in enumerate(path_points):
+            col_in_bounds = 0 <= cell_col < self.height_grid
+            row_in_bounds = 0 <= cell_row < self.width_grid
+            if not col_in_bounds or not row_in_bounds:
+                continue
+
+            # Cell interior starts at offset +1 from the cell corner (corner = wall)
+            cell_inner_top = cell_row * 3 + 1
+            cell_inner_left = cell_col * 3 + 1
+            self._fill(canvas, cell_inner_top, cell_inner_left,
+                       height=2, width=2, draw_token=self.path_token)
+
+            # Draw a bridge to the next point to avoid gaps between path cells
+            if point_index + 1 < len(path_points):
+                next_col, next_row = path_points[point_index + 1]
+
+                if next_col == cell_col:  # moving vertically
+                    if next_row > cell_row:
+                        bridge_row = cell_inner_top + 2
+                    else:
+                        bridge_row = cell_inner_top - 1
+                    self._fill(canvas, bridge_row, cell_inner_left,
+                               height=1, width=2, draw_token=self.path_token)
+
+                elif next_row == cell_row:  # moving horizontally
+                    if next_col > cell_col:
+                        bridge_col = cell_inner_left + 2
+                    else:
+                        bridge_col = cell_inner_left - 1
+                    self._fill(canvas, cell_inner_top, bridge_col,
+                               height=2, width=1, draw_token=self.path_token)
+
+    def _draw_marker(self, canvas, point, token):
+        """Draws an entry or exit marker at the center of a cell."""
+        if point is None:
+            return
+        marker_col, marker_row = point
+        self._fill(canvas,
+                   row=marker_row * 3 + 1,
+                   col=marker_col * 3 + 1,
+                   height=2, width=2, draw_token=token)
+
+    # -------------------------------------------------------------------------
 
     def render(
         self,
@@ -26,129 +98,87 @@ class MazeRenderer:
         exit_point: tuple[int, int],
         path_points: list[tuple[int, int]],
     ) -> None:
-        # Get the size of maze:
-        # grid_height(vert) = size list of lists
-        # grid_width(horz) = size list of strs
-        grid_height, grid_width = len(self.grid), len(self.grid[0])
-        canvas = []
-        for _ in range(grid_height * 3 + 1):
-            row = []
-            for _ in range(grid_width * 3 + 1):
-                row.append("  ")
-            canvas.append(row)
+        # Each cell occupies 3x3 pixels on the canvas + 1 shared border
+        # on each ends
+        canvas_height = self.width_grid * 3 + 1
+        canvas_width = self.height_grid * 3 + 1
 
-        # Iterate through every cell in the grid to draw walls
-        # self.grid[vert_pos][horz_pos]
-        for row_index in range(grid_height):
-            for col_index in range(grid_width):
-                cell_value = self.grid[row_index][col_index]
+        canvas = self._make_canvas(canvas_height, canvas_width)
+        # here we pass the scaled canvas
+        self._read_data_walls(canvas)
+        self._draw_path(canvas, path_points)
+        self._draw_marker(canvas, entry_point, self.entry_token)
+        self._draw_marker(canvas, exit_point,  self.exit_token)
 
-                if cell_value == 15:
-                    draw_token = self.special_token
-                else:
-                    draw_token = self.wall_token
-                    # we have color here and pass cell_value for bit mask
-                self._draw_cell_walls(canvas, row_index, col_index,
-                                      cell_value, draw_token)
-
-        # Instead of writing self.path_token (lines 60, 71, 75)
-        pt = self.path_token
-        for point_index, (point_x, point_y) in enumerate(path_points):
-            x_in_bounds = 0 <= point_x < grid_width
-            y_in_bounds = 0 <= point_y < grid_height
-            if x_in_bounds and y_in_bounds:
-                # Calculate the top-left corner of the 2x2 path area
-                path_row_start = point_y * 3 + 1
-                path_col_start = point_x * 3 + 1
-                self._fill(
-                    canvas, path_row_start, path_col_start, 2, 2, pt
-                )
-
-                # Connect current path point to the next point to avoid gaps
-                if point_index + 1 < len(path_points):
-                    next_x, next_y = path_points[point_index + 1]
-
-                    # Fill the bridge vertically if moving between rows
-                    if next_x == point_x:
-                        step = 2 if next_y > point_y else -1
-                        link_row = path_row_start + step
-                        self._fill(canvas, link_row, path_col_start, 1, 2, pt)
-
-                    # Fill the bridge horizontally if moving between columns
-                    elif next_y == point_y:
-                        step = 2 if next_x > point_x else -1
-                        link_col = path_col_start + step
-                        self._fill(canvas, path_row_start, link_col, 2, 1, pt)
-
-        # Place Entry and Exit markers in the middle of their cells
-        if entry_point:
-            entry_x, entry_y = entry_point
-            entry_row_start = entry_y * 3 + 1
-            entry_col_start = entry_x * 3 + 1
-            self._fill(
-                canvas, entry_row_start, entry_col_start, 2, 2,
-                self.entry_token,
-            )
-        if exit_point:
-            exit_x, exit_y = exit_point
-            exit_row_start = exit_y * 3 + 1
-            exit_col_start = exit_x * 3 + 1
-            self._fill(canvas, exit_row_start,
-                       exit_col_start, 2, 2, self.exit_token)
-
-        # Print each row of the canvas to the terminal
         for row in canvas:
             print("".join(row))
 
-    def _fill(self, canvas, start_row, start_col, height, width,
-              draw_token):
-        # here we have a double loop iterates over all coordinates
-        # inside a rectngl cells/walls found their positions on the canvas
-        # and paints them
-        for row_index in range(height):
-            for col_index in range(width):
-                current_row = start_row + row_index
-                current_col = start_col + col_index
-                rows, cols = len(canvas), len(canvas[0])
-                # skip coordinates outside the canvas
-                if not (0 <= current_row < rows and 0 <= current_col < cols):
-                    continue
-                # do not paint over special tokens
-                if canvas[current_row][current_col] != self.special_token:
-                    canvas[current_row][current_col] = draw_token
+    # -------------------------------------------------------------------------
 
-    # canvas, cell position (row_index, col_index), wall bitmask (cell_value)
-    #  and what to draw with (draw_token)
-    def _draw_cell_walls(self, canvas, row_index,
-                         col_index, cell_value, draw_token) -> None:
-        """first step:
-        row_start = 0 * 3 = 0
-        col_start = 0 * 3 = 0
+    def _fill(self, canvas, row, col, height, width, draw_token):
         """
-        cell_size = 3
-        wall_len = cell_size + 1
-        # size of one cell is 3, so I multiply the index by cell 3 to get the
-        # coordinate of its origin on the canvas
-        row_start = row_index * cell_size
-        col_start = col_index * cell_size
-        top_row = row_start  # -----------------top boundary of the cell
-        bottom_row = row_start + cell_size  # --bottom boundary
-        left_col = col_start  # ----------------left boundary of the cell
-        right_col = col_start + cell_size  # ---right boundary
+        Paints a rectangle on the canvas with the given token.
+        (row, col) is the top-left corner of the rectangle.
+        """
+        canvas_height = len(canvas)
+        canvas_width = len(canvas[0])
 
-        # row 0: [■][■][■][■]      ■ = wall_token
-        # row 1: [■][ ][ ][■]     [ ] = empty
-        # row 2: [■][ ][ ][■]
-        # row 3: [■][■][■][■]
-        #  # North wall
-        if cell_value & 1:
-            self._fill(canvas, top_row, left_col, 1, wall_len, draw_token)
-        # South wall
-        if cell_value & 4:
-            self._fill(canvas, bottom_row, left_col, 1, wall_len, draw_token)
-        # West wall
-        if cell_value & 8:
-            self._fill(canvas, top_row, left_col, wall_len, 1, draw_token)
-        # East wall
-        if cell_value & 2:
-            self._fill(canvas, top_row, right_col, wall_len, 1, draw_token)
+        for row_offset in range(height):
+            for col_offset in range(width):
+                canvas_row = row + row_offset
+                canvas_col = col + col_offset
+
+                row_in_bounds = 0 <= canvas_row < canvas_height
+                col_in_bounds = 0 <= canvas_col < canvas_width
+                if not row_in_bounds or not col_in_bounds:
+                    continue
+
+                # Do not paint over special tokens
+                if canvas[canvas_row][canvas_col] != self.token_42:
+                    canvas[canvas_row][canvas_col] = draw_token
+
+        # coords  grid_x, grid_y
+    def _draw_cell_walls(self, canvas, grid_x, grid_y, wall_mask, wall_color):
+        """
+        Draws the walls of a single cell using a bitmask.
+
+        Each cell occupies a 3x3 pixel block on the canvas.
+        Walls are drawn along the edges of that block (pixel 0 and pixel 3)
+        The cell interior is pixels 1-2 in both row and column.
+
+        Cell layout on canvas (W = wall pixel, . = interior):
+          col: 0  1  2  3
+        row 0: [W][W][W][W]  <- north wall
+        row 1: [W][.][.][W]
+        row 2: [W][.][.][W]
+        row 3: [W][W][W][W]  <- south wall
+               ^           ^
+             west         east
+        """
+        CELL_SIZE = 3  # one cell = 3 pixels. walls sit at pixel 0 and pixel 3
+
+        # Here we have coord of cell in new canvas
+        cell_start_x = grid_x * CELL_SIZE
+        cell_start_y = grid_y * CELL_SIZE
+
+        # Pixel edges of the cell block cell_edge_top
+        # cell_edge_top = cell_start_x
+        cell_edge_bottom = cell_start_x + CELL_SIZE
+        # cell_start_y = cell_start_y
+        cell_edge_right = cell_start_y + CELL_SIZE
+
+        # A wall spans CELL_SIZE + 1 pixels (pixels 0, 1, 2, 3 inclusive)
+        wall_size = CELL_SIZE + 1
+
+        if wall_mask & 1:  # north
+            self._fill(canvas, cell_start_x, cell_start_y,
+                       height=1, width=wall_size, draw_token=wall_color)
+        if wall_mask & 4:  # south
+            self._fill(canvas, cell_edge_bottom, cell_start_y,
+                       height=1, width=wall_size, draw_token=wall_color)
+        if wall_mask & 8:  # west
+            self._fill(canvas, cell_start_x, cell_start_y,
+                       height=wall_size, width=1, draw_token=wall_color)
+        if wall_mask & 2:  # east
+            self._fill(canvas, cell_start_x, cell_edge_right,
+                       height=wall_size, width=1, draw_token=wall_color)

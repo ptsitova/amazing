@@ -14,8 +14,8 @@ def path_string_to_points(
 
     points: list[tuple[int, int]] = []
     direction_map = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}
-    if entry:
-        current_x, current_y = entry
+    # if entry:
+    current_x, current_y = entry
     points.append((current_x, current_y))
 # ------------------------------------------check in dict letter for direction
 # ---------use () for current_x, current_y to send tulp to parameters next fnc
@@ -41,7 +41,7 @@ def load_from_hex(filename: str) -> (
     except FileNotFoundError:
         raise FileNotFoundError("File not found: " + filename)
 
-    if len(file_lines) < 3:
+    if len(file_lines) < 4:
         raise ValueError("Invalid file format: not enough lines")
 
     path_string = file_lines[-1]
@@ -88,8 +88,4 @@ def load_from_hex(filename: str) -> (
             )
 
         grid.append(row)
-
-    if len(grid) == 0:
-        raise ValueError("Invalid grid: empty maze")
-
     return grid, entry_node, exit_node, path_string
