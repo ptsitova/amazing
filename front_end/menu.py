@@ -132,8 +132,9 @@ def run_menu(maze_state: MazeState) -> None:
         print("3. Change wall colors")
         print("4. Exit")
         print()
-
+        # ANY wrong data from input
         choice = input("Choose an option: ").strip()
+        int_choice = int(choice)
 
         if choice == "1":
             # User wants a new maze
@@ -162,3 +163,8 @@ def run_menu(maze_state: MazeState) -> None:
             # wants to exit
             print("\033[2J\033[H", end="")
             break
+        elif int_choice > 4:
+            print("\n===============================")
+            print("\n  WRONG INPUT. Pick: 1,2,3,4\n")
+            print("===============================")
+            continue

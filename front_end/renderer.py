@@ -33,8 +33,8 @@ class MazeRenderer:
             canvas.append(row)
         return canvas
 
+    # take from "logic grid" coords and number(mask)
     def _read_data_walls(self, canvas):
-        """Draws walls for every cell in the grid using bitmasks"""
         for cell_x in range(self.width_grid):
             for cell_y in range(self.height_grid):
                 wall_mask = self.grid[cell_x][cell_y]
@@ -47,28 +47,28 @@ class MazeRenderer:
                                       cell_y, wall_mask, wall_color)
 
     def _draw_path(self, canvas, path_points):
-        """Draws path points and bridge segments between consecutive points."""
-        for point_index, (cell_col, cell_row) in enumerate(path_points):
-            col_in_bounds = 0 <= cell_col < self.height_grid
-            row_in_bounds = 0 <= cell_row < self.width_grid
-            if not col_in_bounds or not row_in_bounds:
-                continue
-
-            # Cell interior starts at offset +1 from the cell corner (corner = wall)
+        """Draws path points and bridge segments between consecutive points"""
+        for point_index, point in enumerate(path_points):
+            cell_col, cell_row = point
+            # Cell interior starts at offset +1 from the cell corner
+            # (corner = wall)
             cell_inner_top = cell_row * 3 + 1
             cell_inner_left = cell_col * 3 + 1
             self._fill(canvas, cell_inner_top, cell_inner_left,
                        height=2, width=2, draw_token=self.path_token)
 
-            # Draw a bridge to the next point to avoid gaps between path cells
+            # check if the next step
+            # if true take next value
             if point_index + 1 < len(path_points):
                 next_col, next_row = path_points[point_index + 1]
 
                 if next_col == cell_col:  # moving vertically
+                    # check where we going
                     if next_row > cell_row:
                         bridge_row = cell_inner_top + 2
                     else:
                         bridge_row = cell_inner_top - 1
+                # 1px gap between cells, aligned with cell interior
                     self._fill(canvas, bridge_row, cell_inner_left,
                                height=1, width=2, draw_token=self.path_token)
 
@@ -77,18 +77,17 @@ class MazeRenderer:
                         bridge_col = cell_inner_left + 2
                     else:
                         bridge_col = cell_inner_left - 1
+                    # bridge row, same left edge as cell, 1px tall, 2px wide
                     self._fill(canvas, cell_inner_top, bridge_col,
                                height=2, width=1, draw_token=self.path_token)
 
     def _draw_marker(self, canvas, point, token):
-        """Draws an entry or exit marker at the center of a cell."""
-        if point is None:
-            return
+        """Draws an entry or exit marker at the center of a cell ZZZZ"""
         marker_col, marker_row = point
         self._fill(canvas,
-                   row=marker_row * 3 + 1,
-                   col=marker_col * 3 + 1,
-                   height=2, width=2, draw_token=token)
+                   marker_row * 3 + 1,
+                   marker_col * 3 + 1,
+                   2, 2, token)
 
     # -------------------------------------------------------------------------
 
@@ -115,7 +114,7 @@ class MazeRenderer:
 
     # -------------------------------------------------------------------------
 
-    def _fill(self, canvas, row, col, height, width, draw_token):
+    def _fill(self, canvas, row_y, col_x, height, width, draw_token):
         """
         Paints a rectangle on the canvas with the given token.
         (row, col) is the top-left corner of the rectangle.
@@ -123,17 +122,17 @@ class MazeRenderer:
         canvas_height = len(canvas)
         canvas_width = len(canvas[0])
 
-        for row_offset in range(height):
-            for col_offset in range(width):
-                canvas_row = row + row_offset
-                canvas_col = col + col_offset
+        for y in range(height):
+            for x in range(width):
+                canvas_row = row_y + y
+                canvas_col = col_x + x
 
-                row_in_bounds = 0 <= canvas_row < canvas_height
-                col_in_bounds = 0 <= canvas_col < canvas_width
+                row_in_bounds: bool = 0 <= canvas_row < canvas_height
+                col_in_bounds: bool = 0 <= canvas_col < canvas_width
                 if not row_in_bounds or not col_in_bounds:
                     continue
 
-                # Do not paint over special tokens
+                # colors happend HERE!
                 if canvas[canvas_row][canvas_col] != self.token_42:
                     canvas[canvas_row][canvas_col] = draw_token
 
@@ -161,24 +160,17 @@ class MazeRenderer:
         cell_start_x = grid_x * CELL_SIZE
         cell_start_y = grid_y * CELL_SIZE
 
-        # Pixel edges of the cell block cell_edge_top
-        # cell_edge_top = cell_start_x
-        cell_edge_bottom = cell_start_x + CELL_SIZE
-        # cell_start_y = cell_start_y
-        cell_edge_right = cell_start_y + CELL_SIZE
+        # teke top of cell and make 3 steps down
+        cell_edge_right = cell_start_x + CELL_SIZE
+        cell_edge_bottom = cell_start_y + CELL_SIZE
 
         # A wall spans CELL_SIZE + 1 pixels (pixels 0, 1, 2, 3 inclusive)
         wall_size = CELL_SIZE + 1
-
         if wall_mask & 1:  # north
-            self._fill(canvas, cell_start_x, cell_start_y,
-                       height=1, width=wall_size, draw_token=wall_color)
+            self._fill(canvas, cell_start_x, cell_start_y, 1, wall_size, wall_color)
         if wall_mask & 4:  # south
-            self._fill(canvas, cell_edge_bottom, cell_start_y,
-                       height=1, width=wall_size, draw_token=wall_color)
+            self._fill(canvas, cell_edge_right, cell_start_y, 1, wall_size, wall_color)
         if wall_mask & 8:  # west
-            self._fill(canvas, cell_start_x, cell_start_y,
-                       height=wall_size, width=1, draw_token=wall_color)
+            self._fill(canvas, cell_start_x, cell_start_y, wall_size, 1, wall_color)
         if wall_mask & 2:  # east
-            self._fill(canvas, cell_start_x, cell_edge_right,
-                       height=wall_size, width=1, draw_token=wall_color)
+            self._fill(canvas, cell_start_x, cell_edge_bottom, wall_size, 1, wall_color)

@@ -1,4 +1,0 @@
-__init__
-config_parser
-maze_generator
-save_to_file

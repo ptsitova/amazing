@@ -6,10 +6,9 @@ PIP = $(VENV)/bin/pip
 
 venv:
 	$(PYTHON) -m venv $(VENV)
-	$(PIP) install --upgrade pip
-	$(PIP) install build mypy flake8
 
 install:
+	$(PIP) install --upgrade pip
 	pip install -r requirements.txt
 
 run:
