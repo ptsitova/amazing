@@ -1,0 +1,23 @@
+# There are two ways to define and configure Python packages: pyproject.toml and setup.py.
+# pyproject.toml follows modern Python packaging standards. It is safe and simple.
+# setup.py supports legacy systems or requires complex build logic that cannot be expressed in a static configuration file.
+
+[build-system]
+requires = ["setuptools>=42"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mazegen"
+version = "1.0.0"
+description = "Reusable maze generator module"
+authors = [
+    {name="ptsitova"},
+    {name="nkot"}
+]
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = ["mypy>=1.21.0"]
+
+# Explicitly specify which directories to include in the package
+[tool.setuptools]
+package-dir = {"" = "back_end"}

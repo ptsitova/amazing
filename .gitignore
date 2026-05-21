@@ -1,0 +1,6 @@
+.mypy_cache/
+__pycache__/
+*.pyc
+mazegen.egg-info/
+maze.txt
+front_end/.DS_Store
