@@ -104,6 +104,7 @@ While working on the backend, *ptsitova* dove deep into Wikipedia, exploring gra
 - [dataclasses](https://www.geeksforgeeks.org/python/data-classes-in-python-an-introduction/)
 - [ANSI Escape Codes](https://jakob-bagterp.github.io/colorist-for-python/ansi-escape-codes/introduction/)
 - [Enumerate() function](https://www.geeksforgeeks.org/python/enumerate-in-python/)
+- [zip() function](https://www.w3schools.com/python/ref_func_zip.asp)
 
 ## Additional Info
 
