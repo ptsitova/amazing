@@ -4,6 +4,8 @@ from front_end.state import MazeState
 from back_end.maze_generator import MazeGenerator
 from back_end.save_to_file import write_maze
 from pathlib import Path
+import time
+import sys
 
 WALL_COLORS = [
     ("Purple", "\033[105m  \033[0m"),
@@ -119,6 +121,12 @@ Here we run menu for user and use dict with valid data
 """""""""""""""""""""""""""""""""""""""
 
 
+def clear_lines(n):
+    for _ in range(n):
+        sys.stdout.write("\033[F\033[K")
+    sys.stdout.flush()
+
+
 def run_menu(maze_state: MazeState) -> None:
     # Show maze at start
     display_maze(maze_state)
@@ -134,8 +142,19 @@ def run_menu(maze_state: MazeState) -> None:
         print()
         # ANY wrong data from input
         choice = input("Choose an option: ").strip()
-        int_choice = int(choice)
+        MENU_HEIGHT = 7
 
+        if not choice.isdigit() or choice not in ["1", "2", "3", "4"]:
+            clear_lines(MENU_HEIGHT)
+
+            print("===============================")
+            print("  WRONG INPUT. Pick: 1,2,3,4")
+            print("===============================")
+            time.sleep(1)
+            clear_lines(3)
+            continue
+        clear_lines(MENU_HEIGHT)
+# -------------------------------------------------------------------------
         if choice == "1":
             # User wants a new maze
             try:
@@ -163,8 +182,3 @@ def run_menu(maze_state: MazeState) -> None:
             # wants to exit
             print("\033[2J\033[H", end="")
             break
-        elif int_choice > 4:
-            print("\n===============================")
-            print("\n  WRONG INPUT. Pick: 1,2,3,4\n")
-            print("===============================")
-            continue
