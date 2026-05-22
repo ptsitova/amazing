@@ -121,6 +121,8 @@ Here we run menu for user and use dict with valid data
 """""""""""""""""""""""""""""""""""""""
 
 
+# \033[F up to one line
+# \033[K and clean it
 def clear_lines(n):
     for _ in range(n):
         sys.stdout.write("\033[F\033[K")
@@ -151,6 +153,7 @@ def run_menu(maze_state: MazeState) -> None:
             print("  WRONG INPUT. Pick: 1,2,3,4")
             print("===============================")
             time.sleep(1)
+            sys.stdout.write("\033[?25l")
             clear_lines(3)
             continue
         clear_lines(MENU_HEIGHT)

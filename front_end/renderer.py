@@ -25,13 +25,15 @@ class MazeRenderer:
 
     # -------------------------------------------------------------------------
 
-    def _make_canvas(self, canvas_height, canvas_width):
+    def _make_canvas(
+        self, canvas_height: int, canvas_width: int
+    ) -> list[list[str]]:
         """Creates an empty canvas"""
         return [["  " for _ in range(canvas_width)]
                 for _ in range(canvas_height)]
 
     # take from "logic grid" coords and number(mask)
-    def _read_data_walls(self, canvas):
+    def _read_data_walls(self, canvas: list[list[str]]) -> None:
         for cell_x in range(self.width_grid):
             for cell_y in range(self.height_grid):
                 wall_mask = self.grid[cell_x][cell_y]
@@ -43,7 +45,11 @@ class MazeRenderer:
                 self._draw_cell_walls(canvas, cell_x,
                                       cell_y, wall_mask, wall_color)
 
-    def _draw_path(self, canvas, path_points):
+    def _draw_path(
+        self,
+        canvas: list[list[str]],
+        path_points: list[tuple[int, int]],
+    ) -> None:
         """Draw the precomputed path cells and the corridor between them"""
         if not path_points:
             return
@@ -61,7 +67,9 @@ class MazeRenderer:
         last_x, last_y = path_points[-1]
         self._draw_path_cell(canvas, last_x, last_y)
 
-    def _draw_path_cell(self, canvas, cell_x, cell_y):
+    def _draw_path_cell(
+        self, canvas: list[list[str]], cell_x: int, cell_y: int
+    ) -> None:
         # get coords of first pixel inner path cell
         # were we finaly have to make somo colors!
         cell_inner_top, cell_inner_left = self._cell_inner_origin(
@@ -72,7 +80,14 @@ class MazeRenderer:
                    height=self.PATH_CELL_SIZE, width=self.PATH_CELL_SIZE,
                    draw_token=self.path_token)
 
-    def _draw_path_bridge(self, canvas, cell_x, cell_y, next_x, next_y):
+    def _draw_path_bridge(
+        self,
+        canvas: list[list[str]],
+        cell_x: int,
+        cell_y: int,
+        next_x: int,
+        next_y: int,
+    ) -> None:
         # get the top-left pixel of the current cell interior
         cell_inner_top, cell_inner_left = self._cell_inner_origin(
             cell_x,
@@ -97,12 +112,17 @@ class MazeRenderer:
             self._fill(canvas, cell_inner_top, bridge_col,
                        height=2, width=1, draw_token=self.path_token)
 
-    def _cell_inner_origin(self, cell_x, cell_y):
+    def _cell_inner_origin(self, cell_x: int, cell_y: int) -> tuple[int, int]:
         """Return the top-left pixel of the inside of a maze cell
         one step from the wall"""
         return cell_y * self.CELL_SIZE + 1, cell_x * self.CELL_SIZE + 1
 
-    def _draw_marker(self, canvas, cell_point, token):
+    def _draw_marker(
+        self,
+        canvas: list[list[str]],
+        cell_point: tuple[int, int],
+        token: str,
+    ) -> None:
         """Draws an entry or exit marker at the center of a cell"""
         marker_x, marker_y = cell_point
         self._fill(canvas,
@@ -135,7 +155,15 @@ class MazeRenderer:
 
     # -------------------------------------------------------------------------
 
-    def _fill(self, canvas, row_y, col_x, height, width, draw_token):
+    def _fill(
+        self,
+        canvas: list[list[str]],
+        row_y: int,
+        col_x: int,
+        height: int,
+        width: int,
+        draw_token: str,
+    ) -> None:
         """
         Paints a rectangle on the canvas with the given token.
         (row, col) is the top-left corner of the rectangle.
@@ -150,7 +178,14 @@ class MazeRenderer:
                     canvas[canvas_row][canvas_col] = draw_token
 
         # coords  grid_x, grid_y
-    def _draw_cell_walls(self, canvas, grid_x, grid_y, wall_mask, wall_color):
+    def _draw_cell_walls(
+        self,
+        canvas: list[list[str]],
+        grid_x: int,
+        grid_y: int,
+        wall_mask: int,
+        wall_color: str,
+    ) -> None:
         """
         Draws the walls of a single cell using a bitmask.
         Each cell occupies a 3x3 pixel block on the canvas.
