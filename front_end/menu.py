@@ -110,7 +110,7 @@ def reload_maze_data(maze_state: MazeState) -> None:
 
 
 def move_to_next_color(maze_state: MazeState) -> None:
-    """Switch wall color to the next option."""
+    """Switch wall color to the next option"""
     maze_state.color_index = (maze_state.color_index + 1) % len(WALL_COLORS)
 
 
@@ -170,7 +170,7 @@ def run_menu(maze_state: MazeState) -> None:
                 print(f"Maze data error: {error}")
 
         elif choice == "2":
-            # User wants to see path
+            # Use switcher for bool value of path
             maze_state.show_path = not maze_state.show_path
             display_maze(maze_state)
             print()
