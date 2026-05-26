@@ -53,7 +53,7 @@ make run
 ```
 The terminal window will clear, and the maze will be generated along with a menu explaining how to interact with it.
 
-Close the program by clicking Exit, pressing the ESC key, or closing any window.
+Close the program by selecting Exit or closing the terminal window.
 
 Menu Options:
 
@@ -116,7 +116,7 @@ Two algorithms are central to this project: Depth-First Search (DFS) and Breadth
 	- BFS traverses the nodes closest to the root first, expanding outwards. It is perfect for finding the shortest path, such as the maze exit.
 
 ### Team & Project management
-*ptsitova* was responsible for parsing the configuration file, writing the maze generation and solving algorithms, creating and applying the 42 logo, writing the output data (converted to the correct format) to the file.
+*ptsitova* was responsible for parsing the configuration file, writing the maze generation and solving algorithms, creating and applying the 42 logo, writing the output data (converted to the correct format) to the file and writing the Makefile together with the pyproject.toml for package generation and requirements.txt for good old pip.
 
 *nkot* also worked on parsing, but of newly generated maze.txt file, which contains all the data required for the visual part of the project. Her primary focus was on the graphics and visual output, which consisted of rendering maze.txt file.
 

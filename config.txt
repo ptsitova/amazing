@@ -1,8 +1,7 @@
-
 WIDTH=15
 HEIGHT=15
-# SEED=g
 ENTRY= 0,0
 EXIT= 14, 2  
 OUTPUT_FILE=maze.txt
-PERFECT=False
+PERFECT=FalsE
+# SEED=g
