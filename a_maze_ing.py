@@ -2,6 +2,7 @@ from front_end.menu import create_initial_state, run_menu
 import sys
 from pathlib import Path
 from back_end.maze_generator import MazeGenerator, MazeError
+# from maze_generator import MazeGenerator, MazeError
 from back_end.config_parser import ConfigError
 from back_end.save_to_file import write_maze, SaveToFileError
 
